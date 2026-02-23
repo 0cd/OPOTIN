@@ -104,6 +104,7 @@ export default function Chatbot(): JSX.Element {
 
   function clearChat() {
     setMessages([]);
+    localStorage.removeItem(STORAGE_KEY);
   }
 
   function handleSend() {

@@ -3,6 +3,7 @@ import {
   IoIosClose as ClearIcon,
   IoIosArrowUp as ArrowUpIcon,
 } from "react-icons/io";
+import Tooltip from "./Tooltip";
 
 type Props = {
   open: boolean;
@@ -27,25 +28,29 @@ export default function ChatHeader({
         <h1 className="font-semibold text-sm">Chatbot</h1>
       </div>
 
-      <div className="flex items-center gap-1">
-        <button
-          aria-label="Clear chat history"
-          className="text-sm p-1 group rounded hover:bg-red-100 cursor-pointer"
-          onClick={clearChat}
-        >
-          <ClearIcon size={24} className={`group-hover:text-red-600`} />
-        </button>
+      <div className="flex items-center gap-1 h-8">
+        <Tooltip content="Clear chat history" position="top">
+          <button
+            aria-label="Clear chat history"
+            className="text-sm p-1 group rounded hover:bg-red-100 cursor-pointer"
+            onClick={clearChat}
+          >
+            <ClearIcon size={24} className={`group-hover:text-red-600`} />
+          </button>
+        </Tooltip>
 
-        <button
-          aria-label={open ? "Minimize" : "Maximize"}
-          className="text-sm p-2 rounded hover:bg-gray-100 cursor-pointer"
-          onClick={() => setOpen(!open)}
-        >
-          <ArrowUpIcon
-            size={16}
-            className={`${open ? "rotate-180" : ""} transition-transform duration-300 ease-in-out`}
-          />
-        </button>
+        <Tooltip content={open ? "Minimize" : "Maximize"} position="top">
+          <button
+            aria-label={open ? "Minimize" : "Maximize"}
+            className="text-sm p-2 rounded hover:bg-gray-100 cursor-pointer"
+            onClick={() => setOpen(!open)}
+          >
+            <ArrowUpIcon
+              size={16}
+              className={`${open ? "rotate-180" : ""} transition-transform duration-300 ease-in-out`}
+            />
+          </button>
+        </Tooltip>
       </div>
     </div>
   );

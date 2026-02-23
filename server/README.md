@@ -23,7 +23,7 @@ This server acts as a bridge between a client and a Copilot Studio agent using t
 - `POST /conversation/:conversationId` - Send a message
   - Body: `{ "text": "your message", "from": "user-id" }` (`from` is optional)
 - `GET /conversation/:conversationId` - Get activities
-- `POST /refresh-token` - Refresh Direct Line token
+- `POST /conversation/:conversationId/refresh-token` - Refresh Direct Line token
   - Header: `Authorization: Bearer {token}`
 
 ## Notes & Todos

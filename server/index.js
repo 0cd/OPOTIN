@@ -38,7 +38,7 @@ app.post('/conversation', async (_, res) => {
 });
 
 // Refresh Direct Line token for a conversation
-app.post('/refresh-token', async (req, res) => {
+app.post('/conversation/:conversationId/refresh-token', async (req, res) => {
   const { conversationId } = req.params;
   const token = req.get('Authorization').split(' ').at(1)
   try {

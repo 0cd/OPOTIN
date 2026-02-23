@@ -1,5 +1,3 @@
-// index.js
-
 const dotenvResult = require('dotenv').config();
 if (dotenvResult.error) {
   console.error('FATAL: .env file is missing or unreadable.');

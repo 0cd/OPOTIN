@@ -1,7 +1,12 @@
-import "./App.css";
+import "./global.css";
+import Chatbot from "./components/Chatbot";
 
 function App() {
-  return <></>;
+  return (
+    <>
+      <Chatbot />
+    </>
+  );
 }
 
 export default App;

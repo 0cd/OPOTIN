@@ -102,6 +102,10 @@ export default function Chatbot(): JSX.Element {
     }, delay);
   }
 
+  function clearChat() {
+    setMessages([]);
+  }
+
   function handleSend() {
     sendMessage(text);
     setText("");
@@ -133,9 +137,9 @@ export default function Chatbot(): JSX.Element {
           }`}
           style={{ fontFamily: "var(--open-sans)" }}
         >
-          <ChatHeader open={open} setOpen={setOpen} />
+          <ChatHeader open={open} setOpen={setOpen} clearChat={clearChat} />
 
-          {/* Messages + input when open */}
+          {/* Messages and input*/}
           {open && (
             <>
               <div
@@ -143,7 +147,7 @@ export default function Chatbot(): JSX.Element {
                 className="flex flex-col relative gap-2 flex-1 px-3 py-2 overflow-auto bg-gray-50"
               >
                 {messages.length === 0 && (
-                  <p className="text-xs text-gray-400 italic text-center mt-[40%]">
+                  <p className="text-xs text-gray-400 text-center my-auto">
                     No messages yet. Say hi!
                   </p>
                 )}

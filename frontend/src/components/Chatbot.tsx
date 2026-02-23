@@ -133,7 +133,7 @@ export default function Chatbot(): JSX.Element {
       <div className="flex items-end">
         {/* Chat window */}
         <div
-          className={`flex flex-col shadow-lg rounded-t-lg overflow-hidden bg-white border border-gray-200 transition-all duration-200 w-80 ${
+          className={`flex flex-col shadow-xl rounded-t-lg overflow-hidden bg-white border border-gray-200 transition-all duration-200 w-80 ${
             open ? "h-96" : "h-12"
           }`}
           style={{ fontFamily: "var(--open-sans)" }}
@@ -169,6 +169,7 @@ export default function Chatbot(): JSX.Element {
                 setText={setText}
                 onSend={handleSend}
                 onKeyDown={onKeyDown}
+                isLoading={isTyping}
               />
             </>
           )}

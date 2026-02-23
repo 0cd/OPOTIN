@@ -20,20 +20,27 @@ export default function ChatMessage({
         `}
       </style>
       <div
-        className={`max-w-[85%] px-3 py-2 flex flex-col gap-1 rounded-lg text-sm animate-[message-appear_300ms_ease-in-out] ${
-          message.sender === "user"
-            ? "bg-(--primary) text-white"
-            : "bg-white border border-gray-200"
-        }`}
+        className={`max-w-[85%] flex flex-col gap-1 mb-2 ${message.sender === "user" ? "items-end" : "items-start"} animate-[message-appear_300ms_ease-in-out]`}
       >
-        <p className="whitespace-pre-wrap">{message.text}</p>
-        <p
-          className={`text-[10px] ${message.sender === "user" ? "text-gray-300" : "text-gray-400"} ${
-            message.sender === "user" ? "text-right" : "text-left"
+        <p className="text-xs text-gray-400 px-1">
+          {message.sender === "user" ? "You" : "Opotin"}
+        </p>
+        <div
+          className={`px-3 py-2 flex flex-col gap-1 rounded-lg text-sm ${
+            message.sender === "user"
+              ? "bg-(--primary) text-white"
+              : "bg-white border border-gray-200"
           }`}
         >
-          {formatTimestamp(message.timestamp)}
-        </p>
+          <p className="whitespace-pre-wrap">{message.text}</p>
+          <p
+            className={`text-[10px] ${message.sender === "user" ? "text-gray-300" : "text-gray-400"} ${
+              message.sender === "user" ? "text-right" : "text-left"
+            }`}
+          >
+            {formatTimestamp(message.timestamp)}
+          </p>
+        </div>
       </div>
     </div>
   );

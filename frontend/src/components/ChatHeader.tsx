@@ -25,7 +25,7 @@ export default function ChatHeader({
           draggable={false}
           className="w-8 h-8 rounded-full"
         />
-        <h1 className="font-semibold text-sm">Chatbot</h1>
+        <h1 className="font-bold text-sm">Opotin Chatbot</h1>
       </div>
 
       <div className="flex items-center gap-1 h-8">

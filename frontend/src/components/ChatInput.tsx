@@ -6,6 +6,7 @@ type Props = {
   setText: (t: string) => void;
   onSend: () => void;
   onKeyDown: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
+  isLoading?: boolean;
 };
 
 export default function ChatInput({
@@ -13,6 +14,7 @@ export default function ChatInput({
   setText,
   onSend,
   onKeyDown,
+  isLoading = false,
 }: Props): JSX.Element {
   return (
     <div className="px-3 py-2 border-t border-gray-200 bg-white">
@@ -28,6 +30,7 @@ export default function ChatInput({
         <button
           aria-label="Send"
           onClick={onSend}
+          disabled={text.trim() === "" || isLoading}
           className="h-fit pl-3 pr-2.5 py-3 rounded cursor-pointer bg-(--primary) text-white text-sm hover:opacity-90"
         >
           <SendIcon size={16} />

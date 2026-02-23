@@ -9,7 +9,7 @@ export default function Hero(): JSX.Element {
         <div className="max-w-6xl mx-auto px-6 py-24 lg:py-36 relative">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7">
-              <h1 className="text-5xl sm:text-6xl font-extrabold leading-tight text-transparent bg-clip-text bg-linear-to-br from-purple-700 to-purple-900">
+              <h1 className="text-5xl sm:text-6xl font-extrabold leading-tight text-transparent bg-clip-text bg-linear-to-br from-purple-700 to-(--primary)">
                 Smart chat UI for fast prototyping
               </h1>
 
@@ -22,13 +22,13 @@ export default function Hero(): JSX.Element {
 
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
                 <a
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-purple-700 text-white font-medium shadow hover:brightness-105"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-(--primary) text-white font-medium shadow hover:brightness-105"
                   href="#"
                 >
                   Try chat
                 </a>
                 <a
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-purple-200 text-purple-800 bg-white hover:bg-purple-50"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-purple-200 text-(--primary) bg-white hover:bg-purple-50"
                   href="#"
                 >
                   Documentation
@@ -37,11 +37,11 @@ export default function Hero(): JSX.Element {
 
               <div className="mt-10 flex gap-4 items-center">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-purple-700/10 flex items-center justify-center text-purple-800 font-semibold">
+                  <div className="w-10 h-10 rounded-full bg-purple-700/10 flex items-center justify-center text-(--primary) font-semibold">
                     ★
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-purple-800">
+                    <div className="text-sm font-semibold text-(--primary)">
                       Local-first
                     </div>
                     <div className="text-xs text-gray-600">
@@ -51,11 +51,11 @@ export default function Hero(): JSX.Element {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-purple-700/10 flex items-center justify-center text-purple-800 font-semibold">
+                  <div className="w-10 h-10 rounded-full bg-purple-700/10 flex items-center justify-center text-(--primary) font-semibold">
                     ⚡
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-purple-800">
+                    <div className="text-sm font-semibold text-(--primary)">
                       Fast iteration
                     </div>
                     <div className="text-xs text-gray-600">
@@ -68,7 +68,7 @@ export default function Hero(): JSX.Element {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-xl border border-gray-100 bg-white shadow-lg p-4">
+              <div className="rounded-xl border border-gray-100 bg-white shadow-lg p-6">
                 <div className="flex items-center justify-between px-2 py-1">
                   <div className="flex items-center gap-2">
                     <img
@@ -89,14 +89,14 @@ export default function Hero(): JSX.Element {
                 </div>
 
                 <div className="mt-3 p-3 bg-gray-50 rounded-md max-h-56 overflow-auto">
-                  <div className="space-y-2">
-                    <div className="text-xs text-gray-500">You</div>
-                    <div className="text-sm bg-purple-700 text-white inline-block px-3 py-2 rounded-lg">
+                  <div className="flex flex-col gap-2">
+                    <div className="text-xs text-gray-500 ml-auto">You</div>
+                    <div className="text-sm max-w-[85%] ml-auto bg-(--primary) text-white inline-block px-3 py-2 rounded-lg">
                       Hello — show me examples
                     </div>
 
                     <div className="text-xs text-gray-500 mt-2">Bot</div>
-                    <div className="text-sm bg-white text-gray-800 inline-block px-3 py-2 rounded-lg border">
+                    <div className="text-sm bg-white text-gray-800 max-w-[85%] inline-block px-3 py-2 rounded-lg border-gray-200 border">
                       Here are a few prompts to try:{" "}
                       <span className="font-medium">Summarize my meeting</span>,{" "}
                       <span className="font-medium">Write a cold email</span>
@@ -116,8 +116,8 @@ export default function Hero(): JSX.Element {
 
       <section className="max-w-6xl mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 bg-white rounded-lg border shadow-sm">
-            <h4 className="text-purple-800 font-semibold">Features</h4>
+          <div className="rounded-xl border border-gray-100 bg-white shadow-lg p-6">
+            <h4 className="text-(--primary) font-bold">Features</h4>
             <ul className="mt-3 text-sm text-gray-700 space-y-2">
               <li>• Animated message entries</li>
               <li>• Typing indicator & simulated delays</li>
@@ -126,8 +126,8 @@ export default function Hero(): JSX.Element {
             </ul>
           </div>
 
-          <div className="p-6 bg-white rounded-lg border shadow-sm">
-            <h4 className="text-purple-800 font-semibold">How it helps</h4>
+          <div className="rounded-xl border border-gray-100 bg-white shadow-lg p-6">
+            <h4 className="text-(--primary) font-bold">How it helps</h4>
             <p className="mt-2 text-sm text-gray-700">
               Designers and developers can prototype conversational flows
               quickly. Use Opotin to validate wording, timing, and message UX
@@ -135,8 +135,8 @@ export default function Hero(): JSX.Element {
             </p>
           </div>
 
-          <div className="p-6 bg-white rounded-lg border shadow-sm">
-            <h4 className="text-purple-800 font-semibold">Try these prompts</h4>
+          <div className="rounded-xl border border-gray-100 bg-white shadow-lg p-6">
+            <h4 className="text-(--primary) font-bold">Try these prompts</h4>
             <div className="mt-3 text-sm text-gray-700 space-y-2">
               <div className="px-3 py-2 bg-gray-50 rounded">
                 Suggest 5 subject lines for a follow-up email
@@ -153,8 +153,8 @@ export default function Hero(): JSX.Element {
       </section>
 
       <section className="max-w-6xl mx-auto px-6 py-12">
-        <div className="bg-white rounded-lg border shadow-sm p-6">
-          <h3 className="text-lg font-semibold text-purple-800">
+        <div className="rounded-xl border border-gray-100 bg-white shadow-lg p-6">
+          <h3 className="text-lg font-bold text-(--primary)">
             Frequently asked
           </h3>
           <div className="mt-4 space-y-4 text-sm text-gray-700">

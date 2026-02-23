@@ -3,12 +3,13 @@ import {
   IoIosArrowUp as ArrowUpIcon,
   IoMdSend as SendIcon,
 } from "react-icons/io";
+import moment from "moment";
 
 type Message = {
   id: string;
   sender: "user" | "bot";
   text: string;
-  ts: number;
+  timestamp: number;
 };
 
 const STORAGE_KEY = "opotin_chat_messages";
@@ -49,6 +50,18 @@ export default function Chatbot(): JSX.Element {
     });
   }, [messages]);
 
+  // When opening the chat, ensure we scroll to the very bottom
+  useEffect(() => {
+    if (open) {
+      // wait for the panel to expand and DOM to render
+      requestAnimationFrame(() => {
+        if (listRef.current) {
+          listRef.current.scrollTop = listRef.current.scrollHeight;
+        }
+      });
+    }
+  }, [open]);
+
   // Placeholder websocket setup (not connected) to keep shape for future use
   useEffect(() => {
     // Example: wsRef.current = new WebSocket("wss://example.com/socket");
@@ -67,7 +80,7 @@ export default function Chatbot(): JSX.Element {
       id: uid(),
       sender: "user",
       text: textToSend.trim(),
-      ts: Date.now(),
+      timestamp: Date.now(),
     };
     setMessages((s) => [...s, m]);
 
@@ -82,7 +95,7 @@ export default function Chatbot(): JSX.Element {
         id: uid(),
         sender: "bot",
         text: "This is a local echo — websocket wiring can be added later.",
-        ts: Date.now(),
+        timestamp: Date.now(),
       };
       setMessages((s) => [...s, reply]);
     }, 600);
@@ -93,10 +106,19 @@ export default function Chatbot(): JSX.Element {
     setText("");
   }
 
-  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") {
+  // Handle Enter to send, Shift+Enter to insert newline for textarea
+  function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
+    }
+  }
+
+  function formatTimestamp(timestamp: number) {
+    try {
+      return moment(timestamp).format("HH:mm");
+    } catch {
+      return "";
     }
   }
 
@@ -110,7 +132,13 @@ export default function Chatbot(): JSX.Element {
           }`}
           style={{ fontFamily: "var(--open-sans)" }}
         >
-          {/* Header - visible when open */}
+          {/* Styles for animations */}
+          <style>{`
+            .opotin-message-appear { animation: opotin-fadeInUp 220ms ease; }
+            @keyframes opotin-fadeInUp { from { opacity: 0; transform: translateY(6px); } to { opacity:1; transform: translateY(0);} }
+          `}</style>
+
+          {/* Header */}
           <div className={`flex items-center justify-between px-3 py-2`}>
             <div className="flex items-center gap-2">
               <img
@@ -139,35 +167,42 @@ export default function Chatbot(): JSX.Element {
             <>
               <div
                 ref={listRef}
-                className="flex-1 px-3 py-2 overflow-auto space-y-2 bg-gray-50"
+                className="flex flex-col gap-2 flex-1 px-3 py-2 overflow-auto bg-gray-50"
               >
                 {messages.length === 0 && (
-                  <div className="text-xs text-gray-400 italic text-center mt-4">
+                  <p className="text-xs text-gray-400 italic text-center mt-[40%]">
                     No messages yet. Say hi!
-                  </div>
+                  </p>
                 )}
-                {messages.map((m) => (
+
+                {messages.map((message) => (
                   <div
-                    key={m.id}
-                    className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}
+                    key={message.id}
+                    className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[75%] px-3 py-2 rounded-lg text-sm ${
-                        m.sender === "user"
+                      className={`max-w-[85%] px-3 py-2 flex flex-col gap-1 rounded-lg text-sm opotin-message-appear ${
+                        message.sender === "user"
                           ? "bg-(--primary) text-white"
                           : "bg-white border border-gray-200"
                       }`}
                     >
-                      {m.text}
+                      <p className="whitespace-pre-wrap">{message.text}</p>
+                      <p
+                        className={`text-[10px] ${message.sender === "user" ? "text-gray-300" : "text-gray-400"} ${message.sender === "user" ? "text-right" : "text-left"}`}
+                      >
+                        {formatTimestamp(message.timestamp)}
+                      </p>
                     </div>
                   </div>
                 ))}
               </div>
 
               <div className="px-3 py-2 border-t border-gray-200 bg-white">
-                <div className="flex gap-2">
-                  <input
-                    className="flex-1 px-3 py-2 border border-gray-200 rounded hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-(--primary) text-sm"
+                <div className="flex items-center gap-2">
+                  <textarea
+                    rows={2}
+                    className="flex-1 px-3 py-2 border border-gray-200 rounded hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-(--primary) text-sm resize-none"
                     placeholder="Type a message..."
                     value={text}
                     onChange={(e) => setText(e.target.value)}
@@ -176,7 +211,7 @@ export default function Chatbot(): JSX.Element {
                   <button
                     aria-label="Send"
                     onClick={handleSend}
-                    className="pl-3 pr-2.5 py-2 rounded cursor-pointer bg-(--primary) text-white text-sm hover:opacity-90"
+                    className="h-fit pl-3 pr-2.5 py-3 rounded cursor-pointer bg-(--primary) text-white text-sm hover:opacity-90"
                   >
                     <SendIcon size={16} />
                   </button>

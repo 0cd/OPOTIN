@@ -1,10 +1,6 @@
 # OPOTIN Direct Line Node.js Server
 
-<<<<<<< HEAD
-This server acts as a bridge between the client and a Copilot Studio agent using the Direct Line API.
-=======
 This server acts as a bridge between a client and a Copilot Studio agent using the Direct Line API.
->>>>>>> af912f1 (Implement a simple server for communication between a client and a Copilot Studio agent)
 
 ## Setup
 

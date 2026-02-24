@@ -3,8 +3,8 @@ import remarkGfm from "remark-gfm";
 import { type JSX } from "react";
 
 /**
- * @param text The markdown text to format
- * @returns A JSX element containing the formatted content
+ * @param {string} text The markdown text to format
+ * @returns {JSX.Element} A JSX element containing the formatted content
  * @description Formats markdown text from chatbot responses into React components
  *              Supports headings, paragraphs, bold, italics, lists, links, code blocks,
  *              blockquotes, tables, horizontal rules, strikethrough, and line breaks.

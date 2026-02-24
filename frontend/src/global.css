@@ -28,3 +28,12 @@ body {
   background-color: rgba(0, 0, 0, 0.2);
   border-radius: 8px;
 }
+
+/* Nested unordered lists */
+ul ul {
+  list-style-type: circle;
+}
+
+ul ul ul {
+  list-style-type: square;
+}

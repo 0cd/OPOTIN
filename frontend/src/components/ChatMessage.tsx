@@ -1,5 +1,6 @@
 import { type JSX } from "react";
-import type { Message } from "../types/types";
+import type { Message } from "../types";
+import { formatMessageText } from "../utils/formatMessageText";
 
 type Props = {
   message: Message;
@@ -20,7 +21,7 @@ export default function ChatMessage({
         `}
       </style>
       <div
-        className={`max-w-[85%] flex flex-col gap-1 mb-2 ${message.sender === "user" ? "items-end" : "items-start"} animate-[message-appear_300ms_ease-in-out]`}
+        className={`max-w-[90%] flex flex-col gap-1 ${message.sender === "user" ? "items-end" : "items-start"} animate-[message-appear_300ms_ease-in-out]`}
       >
         <p className="text-xs text-gray-400 px-1">
           {message.sender === "user" ? "You" : "Opotin"}
@@ -32,7 +33,13 @@ export default function ChatMessage({
               : "bg-white border border-gray-200"
           }`}
         >
-          <p className="whitespace-pre-wrap">{message.text}</p>
+          {message.sender === "bot" ? (
+            <div className="prose prose-sm max-w-none">
+              {formatMessageText(message.text)}
+            </div>
+          ) : (
+            <p className="whitespace-pre-wrap">{message.text}</p>
+          )}
           <p
             className={`text-[10px] ${message.sender === "user" ? "text-gray-300" : "text-gray-400"} ${
               message.sender === "user" ? "text-right" : "text-left"

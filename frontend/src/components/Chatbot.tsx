@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, type JSX } from "react";
-import type { Message } from "../types/types";
+import type { Message } from "../types";
 import ChatHeader from "./ChatHeader";
 import ChatMessage from "./ChatMessage";
 import ChatInput from "./ChatInput";
@@ -127,12 +127,17 @@ export default function Chatbot(): JSX.Element {
 
       ws.onmessage = (event) => {
         try {
+          // Skip empty messages or non-JSON data
+          if (!event.data || event.data.trim() === "") {
+            return;
+          }
+
           const data = JSON.parse(event.data);
 
           if (data.activities) {
             // Process incoming activities from the bot
             data.activities.forEach((activity: any) => {
-              // Only show messages from the bot (not echo of user messages)
+              // Only show messages from the bot (not from the student)
               if (
                 activity.from?.id !== "student" &&
                 activity.type === "message" &&
@@ -269,7 +274,7 @@ export default function Chatbot(): JSX.Element {
         {/* Chat window */}
         <div
           className={`flex flex-col shadow-xl rounded-t-lg overflow-hidden bg-white border border-gray-200 transition-all duration-200 w-80 ${
-            open ? "h-96" : "h-12"
+            open ? "h-125" : "h-12"
           }`}
           style={{ fontFamily: "var(--open-sans)" }}
         >
@@ -280,7 +285,7 @@ export default function Chatbot(): JSX.Element {
             <>
               <div
                 ref={listRef}
-                className="flex flex-col relative gap-2 flex-1 px-3 py-2 overflow-auto bg-gray-50"
+                className="flex flex-col relative gap-2 flex-1 p-3 overflow-auto bg-gray-50"
               >
                 {messages.length === 0 && (
                   <p className="text-xs text-gray-400 text-center my-auto">

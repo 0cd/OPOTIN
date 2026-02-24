@@ -1,2 +1,0 @@
-# OPOTIN
-Student Counselling Project 

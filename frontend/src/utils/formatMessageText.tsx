@@ -59,16 +59,19 @@ export function formatMessageText(text: string): JSX.Element {
         li: ({ children }) => <li className="leading-snug">{children}</li>,
 
         // Links
-        a: ({ href, children }) => (
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 underline"
-          >
-            {children}
-          </a>
-        ),
+        a: (
+          {
+            /*href, children */
+          },
+        ) => null,
+        // <a
+        //   href={href}
+        //   target="_blank"
+        //   rel="noopener noreferrer"
+        //   className="text-blue-600 hover:text-blue-800 underline"
+        // >
+        //   {children}
+        // </a>
 
         // Inline code
         code: ({ children, className }) => {

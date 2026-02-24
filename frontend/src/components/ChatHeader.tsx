@@ -20,7 +20,7 @@ export default function ChatHeader({
     <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
       <div className="flex items-center gap-2">
         <img
-          src="https://api.dicebear.com/9.x/bottts/svg?baseColor=5d00a8&mouth=smile02&texture[]&top=antenna,antennaCrooked&seed=Ryan"
+          src="https://api.dicebear.com/9.x/bottts/svg?baseColor=9750fa&mouth=smile02&texture[]&top=antenna,antennaCrooked&seed=Ryan"
           alt="Chatbot Avatar"
           draggable={false}
           className="w-8 h-8 rounded-full"

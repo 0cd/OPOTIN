@@ -174,10 +174,6 @@ export default function Chatbot(): JSX.Element {
       const ws = new WebSocket(streamUrl);
       wsRef.current = ws;
 
-      ws.onopen = () => {
-        console.log("WebSocket connected");
-      };
-
       ws.onmessage = (event) => {
         try {
           // Skip empty messages or non-JSON data
@@ -384,7 +380,7 @@ export default function Chatbot(): JSX.Element {
               <div
                 ref={listRef}
                 onScroll={handleScroll}
-                className="flex flex-col relative gap-2 flex-1 p-3 pr-2 overflow-auto bg-gray-50 chatbot-scrollbar"
+                className="flex flex-col relative gap-3 flex-1 p-3 pr-2 overflow-auto bg-gray-50 chatbot-scrollbar"
               >
                 {messages.length === 0 && (
                   <p className="text-xs text-gray-400 text-center my-auto">

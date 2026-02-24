@@ -109,8 +109,8 @@ export function formatMessageText(text: string): JSX.Element {
 
         // Tables
         table: ({ children }) => (
-          <div className="overflow-x-auto my-2">
-            <table className="min-w-full border-collapse border border-gray-300 text-xs">
+          <div className="w-full overflow-x-auto my-2">
+            <table className="w-max min-w-full border-collapse border border-gray-300 text-xs">
               {children}
             </table>
           </div>
@@ -123,12 +123,14 @@ export function formatMessageText(text: string): JSX.Element {
           <tr className="border-b border-gray-300">{children}</tr>
         ),
         th: ({ children }) => (
-          <th className="border border-gray-300 px-2 py-1 text-left font-semibold">
+          <th className="border border-gray-300 max-w-44 px-2 py-1 text-left font-semibold">
             {children}
           </th>
         ),
         td: ({ children }) => (
-          <td className="border border-gray-300 px-2 py-1">{children}</td>
+          <td className="border border-gray-300 max-w-44 px-2 py-1">
+            {children}
+          </td>
         ),
 
         // Horizontal rule

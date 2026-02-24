@@ -153,8 +153,8 @@ export default function Chatbot(): JSX.Element {
   function handleScroll() {
     if (listRef.current) {
       const { scrollTop, clientHeight, scrollHeight } = listRef.current;
-      // Check if scrolled to bottom (with 20px threshold for rounding errors)
-      const isBottom = scrollTop + clientHeight >= scrollHeight - 20;
+      // Check if scrolled to bottom
+      const isBottom = scrollTop + clientHeight >= scrollHeight - 200;
       setIsAtBottom(isBottom);
     }
   }

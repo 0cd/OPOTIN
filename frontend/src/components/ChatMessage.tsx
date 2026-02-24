@@ -65,14 +65,14 @@ export default function ChatMessage({ message }: Props): JSX.Element {
         </div>
 
         <div
-          className={`px-3 py-2 flex flex-col gap-1 rounded-lg text-sm ${
+          className={`px-3 py-2 flex flex-col gap-1 rounded-lg text-sm max-w-full overflow-hidden ${
             message.sender === "user"
               ? "bg-(--primary) text-white"
               : "bg-white border border-gray-200"
           }`}
         >
           {message.sender === "bot" ? (
-            <div className="prose prose-sm max-w-none">
+            <div className="prose prose-sm max-w-none wrap-break-word">
               {formatMessageText(message.text)}
             </div>
           ) : (

@@ -1,16 +1,13 @@
 import { type JSX } from "react";
 import type { Message } from "../types";
 import { formatMessageText } from "../utils/formatMessageText";
+import { formatMessageTimestamp } from "../utils/formatMessageTimestamp";
 
 type Props = {
   message: Message;
-  formatTimestamp: (ts: number) => string;
 };
 
-export default function ChatMessage({
-  message,
-  formatTimestamp,
-}: Props): JSX.Element {
+export default function ChatMessage({ message }: Props): JSX.Element {
   return (
     <div
       className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
@@ -45,7 +42,7 @@ export default function ChatMessage({
               message.sender === "user" ? "text-right" : "text-left"
             }`}
           >
-            {formatTimestamp(message.timestamp)}
+            {formatMessageTimestamp(message.timestamp)}
           </p>
         </div>
       </div>

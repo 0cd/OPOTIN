@@ -4,19 +4,13 @@ import ChatHeader from "./ChatHeader";
 import ChatMessage from "./ChatMessage";
 import ChatInput from "./ChatInput";
 import LoadingIndicator from "./LoadingIndicator";
-import { formatMessageTimestamp } from "../utils/formatMessageTimestamp";
+import type { DirectLineConversation } from "../types";
 
 const STORAGE_KEY = "opotin_chat_messages";
 const SERVER_URL = "http://localhost:3000";
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
-}
-
-interface DirectLineConversation {
-  conversationId: string;
-  token: string;
-  streamUrl?: string;
 }
 
 export default function Chatbot(): JSX.Element {
@@ -285,7 +279,7 @@ export default function Chatbot(): JSX.Element {
             <>
               <div
                 ref={listRef}
-                className="flex flex-col relative gap-2 flex-1 p-3 overflow-auto bg-gray-50"
+                className="flex flex-col relative gap-2 flex-1 p-3 pr-2 overflow-auto bg-gray-50 chatbot-scrollbar"
               >
                 {messages.length === 0 && (
                   <p className="text-xs text-gray-400 text-center my-auto">
@@ -294,11 +288,7 @@ export default function Chatbot(): JSX.Element {
                 )}
 
                 {messages.map((message) => (
-                  <ChatMessage
-                    key={message.id}
-                    message={message}
-                    formatTimestamp={formatMessageTimestamp}
-                  />
+                  <ChatMessage key={message.id} message={message} />
                 ))}
 
                 {isTyping && <LoadingIndicator />}
@@ -309,7 +299,7 @@ export default function Chatbot(): JSX.Element {
                 setText={setText}
                 onSend={handleSend}
                 onKeyDown={onKeyDown}
-                isLoading={isTyping}
+                isTyping={isTyping}
               />
             </>
           )}

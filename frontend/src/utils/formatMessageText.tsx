@@ -3,9 +3,11 @@ import remarkGfm from "remark-gfm";
 import { type JSX } from "react";
 
 /**
- * Formats markdown text from chatbot responses into React components
- * Supports: headings, bold, italic, lists, links, code blocks, tables,
- * blockquotes, strikethrough, task lists, horizontal rules, and more
+ * @param text The markdown text to format
+ * @returns A JSX element containing the formatted content
+ * @description Formats markdown text from chatbot responses into React components
+ *              Supports headings, paragraphs, bold, italics, lists, links, code blocks,
+ *              blockquotes, tables, horizontal rules, strikethrough, and line breaks.
  */
 export function formatMessageText(text: string): JSX.Element {
   return (

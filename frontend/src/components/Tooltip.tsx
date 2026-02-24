@@ -32,7 +32,7 @@ export default function Tooltip({
   );
 
   // styles
-  const base = `pointer-events-auto z-50 whitespace-nowrap rounded px-2 py-1 text-xs shadow-lg bg-[rgba(0,0,0,0.67)] text-white transition-opacity duration-180`;
+  const base = `pointer-events-none z-50 whitespace-nowrap rounded px-2 py-1 text-xs shadow-lg bg-[rgba(0,0,0,0.67)] text-white transition-opacity duration-180`;
 
   // show/hide handlers
   function show() {
@@ -130,7 +130,6 @@ export default function Tooltip({
         top: coords ? `${coords.top}px` : "-9999px",
         left: coords ? `${coords.left}px` : "-9999px",
         transitionDelay: `${delay}ms`,
-        pointerEvents: "auto",
       }}
     >
       <div className="text-[13px]">{content}</div>

@@ -4,3 +4,9 @@ export type Message = {
   text: string;
   timestamp: number;
 };
+
+export type DirectLineConversation = {
+  conversationId: string;
+  token: string;
+  streamUrl?: string;
+};

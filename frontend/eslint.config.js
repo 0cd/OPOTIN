@@ -21,7 +21,8 @@ export default defineConfig([
     },
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
+      "@react-hooks/exhaustive-deps": "warn",
+      "no-console": "warn",
     },
-    "@react-hooks/exhaustive-deps": "warn",
   },
 ]);

@@ -7,6 +7,8 @@ import LoadingIndicator from "./LoadingIndicator";
 import type { DirectLineConversation } from "../types";
 
 const STORAGE_KEY = "opotin_chat_messages";
+const CONVERSATION_STORAGE_KEY = "opotin_conversation";
+const WATERMARK_STORAGE_KEY = "opotin_watermark";
 const SERVER_URL = "http://localhost:3000";
 
 function uid() {
@@ -17,7 +19,7 @@ export default function Chatbot(): JSX.Element {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = sessionStorage.getItem(STORAGE_KEY);
       return raw ? JSON.parse(raw) : [];
     } catch (e) {
       console.error("Failed to load messages", e);
@@ -28,17 +30,29 @@ export default function Chatbot(): JSX.Element {
   const listRef = useRef<HTMLDivElement | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [isAtBottom, setIsAtBottom] = useState(true);
   const [conversation, setConversation] =
-    useState<DirectLineConversation | null>(null);
-  const watermarkRef = useRef<string>("");
+    useState<DirectLineConversation | null>(() => {
+      try {
+        const raw = sessionStorage.getItem(CONVERSATION_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        console.error("Failed to load conversation", e);
+        return null;
+      }
+    });
+  const watermarkRef = useRef<string>(
+    sessionStorage.getItem(WATERMARK_STORAGE_KEY) || "",
+  );
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+  const responseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Persist to localStorage on change
+  // Persist to sessionStorage on change
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
     } catch (e) {
       console.error("Failed to save messages", e);
     }
@@ -46,6 +60,7 @@ export default function Chatbot(): JSX.Element {
     requestAnimationFrame(() => {
       if (listRef.current) {
         listRef.current.scrollTop = listRef.current.scrollHeight;
+        setIsAtBottom(true);
       }
     });
   }, [messages]);
@@ -57,6 +72,7 @@ export default function Chatbot(): JSX.Element {
       requestAnimationFrame(() => {
         if (listRef.current) {
           listRef.current.scrollTop = listRef.current.scrollHeight;
+          setIsAtBottom(true);
         }
       });
     }
@@ -73,6 +89,9 @@ export default function Chatbot(): JSX.Element {
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);
       }
+      if (responseTimeoutRef.current) {
+        clearTimeout(responseTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -83,7 +102,29 @@ export default function Chatbot(): JSX.Element {
     }
   }, [conversation]);
 
+  // Persist conversation to sessionStorage
+  useEffect(() => {
+    if (conversation) {
+      try {
+        sessionStorage.setItem(
+          CONVERSATION_STORAGE_KEY,
+          JSON.stringify(conversation),
+        );
+      } catch (e) {
+        console.error("Failed to save conversation", e);
+      }
+    }
+  }, [conversation]);
+
   async function initializeConversation() {
+    // Skip if conversation already exists in session storage
+    const existingConversation = sessionStorage.getItem(
+      CONVERSATION_STORAGE_KEY,
+    );
+    if (existingConversation) {
+      return;
+    }
+
     try {
       const response = await fetch(`${SERVER_URL}/conversation`, {
         method: "POST",
@@ -100,13 +141,31 @@ export default function Chatbot(): JSX.Element {
 
       const data: DirectLineConversation = await response.json();
       setConversation(data);
-      console.log("Conversation initialized:", data.conversationId);
     } catch (error) {
       console.error("Error initializing conversation:", error);
       // Retry after 5 seconds
       reconnectTimeoutRef.current = setTimeout(() => {
         initializeConversation();
       }, 5000);
+    }
+  }
+
+  function handleScroll() {
+    if (listRef.current) {
+      const { scrollTop, clientHeight, scrollHeight } = listRef.current;
+      // Check if scrolled to bottom (with 20px threshold for rounding errors)
+      const isBottom = scrollTop + clientHeight >= scrollHeight - 20;
+      setIsAtBottom(isBottom);
+    }
+  }
+
+  function scrollToBottom() {
+    if (listRef.current) {
+      listRef.current.scrollTo({
+        top: listRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+      setIsAtBottom(true);
     }
   }
 
@@ -137,9 +196,23 @@ export default function Chatbot(): JSX.Element {
                 activity.type === "message" &&
                 activity.text
               ) {
+                // Clear the response timeout when we receive a bot message
+                if (responseTimeoutRef.current) {
+                  clearTimeout(responseTimeoutRef.current);
+                  responseTimeoutRef.current = null;
+                }
+
                 // Check if we've already processed this message using watermark
                 if (data.watermark && data.watermark > watermarkRef.current) {
                   watermarkRef.current = data.watermark;
+                  try {
+                    sessionStorage.setItem(
+                      WATERMARK_STORAGE_KEY,
+                      data.watermark,
+                    );
+                  } catch (e) {
+                    console.error("Failed to save watermark", e);
+                  }
 
                   const botMessage: Message = {
                     id: activity.id || uid(),
@@ -173,7 +246,6 @@ export default function Chatbot(): JSX.Element {
       };
 
       ws.onclose = () => {
-        console.log("WebSocket disconnected");
         wsRef.current = null;
         // Attempt to reconnect after 3 seconds
         reconnectTimeoutRef.current = setTimeout(() => {
@@ -203,8 +275,27 @@ export default function Chatbot(): JSX.Element {
     };
     setMessages((prev) => [...prev, userMessage]);
 
-    // Show typing indicator
+    // Show typing indicator and scroll to bottom
     setIsTyping(true);
+    scrollToBottom();
+
+    // Clear any existing timeout
+    if (responseTimeoutRef.current) {
+      clearTimeout(responseTimeoutRef.current);
+    }
+
+    // Set a 1-minute timeout for the response
+    responseTimeoutRef.current = setTimeout(() => {
+      setIsTyping(false);
+      const timeoutMessage: Message = {
+        id: uid(),
+        sender: "bot",
+        text: "Sorry, the response took too long. Please try again.",
+        timestamp: Date.now(),
+      };
+      setMessages((prev) => [...prev, timeoutMessage]);
+      responseTimeoutRef.current = null;
+    }, 60000); // 1 minute in milliseconds
 
     try {
       const response = await fetch(
@@ -224,12 +315,15 @@ export default function Chatbot(): JSX.Element {
       if (!response.ok) {
         throw new Error(`Failed to send message: ${response.statusText}`);
       }
-
-      // The response will come via WebSocket, so we don't need to process the response here
-      console.log("Message sent successfully");
     } catch (error) {
       console.error("Error sending message:", error);
       setIsTyping(false);
+
+      // Clear the response timeout on error
+      if (responseTimeoutRef.current) {
+        clearTimeout(responseTimeoutRef.current);
+        responseTimeoutRef.current = null;
+      }
 
       // Show error message to user
       const errorMessage: Message = {
@@ -244,9 +338,19 @@ export default function Chatbot(): JSX.Element {
 
   function clearChat() {
     setMessages([]);
-    localStorage.removeItem(STORAGE_KEY);
+    setConversation(null);
+    watermarkRef.current = "";
+    sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(CONVERSATION_STORAGE_KEY);
+    sessionStorage.removeItem(WATERMARK_STORAGE_KEY);
+    // Clear any pending timeouts
+    if (responseTimeoutRef.current) {
+      clearTimeout(responseTimeoutRef.current);
+      responseTimeoutRef.current = null;
+    }
     // Reinitialize conversation to start fresh
     initializeConversation();
+    setIsTyping(false);
   }
 
   function handleSend() {
@@ -279,6 +383,7 @@ export default function Chatbot(): JSX.Element {
             <>
               <div
                 ref={listRef}
+                onScroll={handleScroll}
                 className="flex flex-col relative gap-2 flex-1 p-3 pr-2 overflow-auto bg-gray-50 chatbot-scrollbar"
               >
                 {messages.length === 0 && (
@@ -300,6 +405,8 @@ export default function Chatbot(): JSX.Element {
                 onSend={handleSend}
                 onKeyDown={onKeyDown}
                 isTyping={isTyping}
+                scrollToBottom={scrollToBottom}
+                isAtBottom={isAtBottom}
               />
             </>
           )}

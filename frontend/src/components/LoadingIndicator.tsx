@@ -9,7 +9,7 @@ export default function LoadingIndicator(): JSX.Element {
         `}
       </style>
 
-      <div className="bg-white border border-gray-200 rounded-full px-2 py-1">
+      <div className="bg-white border border-gray-200 rounded-full px-2 py-1 mt-1">
         <div className="flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-(--primary-light) animate-[loading-bounce_1000ms_infinite]" />
           <span

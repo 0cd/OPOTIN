@@ -10,8 +10,10 @@ if (!process.env.DIRECT_LINE_SECRET) {
 }
 
 const express = require('express');
+const cors = require('cors');
 const axios = require('axios');
 const app = express();
+app.use(cors());
 app.use(express.json());
 
 const DIRECT_LINE_SECRET = process.env.DIRECT_LINE_SECRET;

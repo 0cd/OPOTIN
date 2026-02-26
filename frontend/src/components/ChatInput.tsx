@@ -1,12 +1,15 @@
-import { type JSX, type KeyboardEvent } from "react";
+import { type JSX, type KeyboardEvent, useEffect, useRef } from "react";
 import { IoMdSend as SendIcon } from "react-icons/io";
+import ScrollToBottomButton from "./ScrollToBottomButton";
 
 type Props = {
   text: string;
   setText: (t: string) => void;
   onSend: () => void;
   onKeyDown: (e: KeyboardEvent<HTMLTextAreaElement>) => void;
-  isLoading?: boolean;
+  isTyping?: boolean;
+  scrollToBottom: () => void;
+  isAtBottom: boolean;
 };
 
 export default function ChatInput({
@@ -14,24 +17,54 @@ export default function ChatInput({
   setText,
   onSend,
   onKeyDown,
-  isLoading = false,
+  isTyping = false,
+  scrollToBottom,
+  isAtBottom,
 }: Props): JSX.Element {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+
+    el.style.height = "auto";
+    const lineHeight = parseInt(window.getComputedStyle(el).lineHeight);
+    const maxHeight = lineHeight * 4 + 12;
+    if (el.scrollHeight > maxHeight) {
+      el.style.height = maxHeight + "px";
+      el.style.overflowY = "auto";
+    } else {
+      el.style.height = el.scrollHeight + "px";
+      el.style.overflowY = "hidden";
+    }
+  }, [text]);
+
   return (
-    <div className="px-3 py-2 border-t border-gray-200 bg-white">
+    <div className="px-3 relative py-2 border-t border-gray-200 bg-white">
+      <ScrollToBottomButton onClick={scrollToBottom} isActive={!isAtBottom} />
+
       <div className="flex items-center gap-2">
         <textarea
-          rows={2}
-          className="flex-1 px-3 py-2 border border-gray-200 rounded hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-(--primary) text-sm resize-none"
+          ref={textareaRef}
+          rows={1}
+          className="flex-1 px-3 py-1.5 border transition-all duration-150 border-gray-200 rounded hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-(--primary) text-sm resize-none overflow-y-hidden"
           placeholder="Type a message..."
           value={text}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={onKeyDown}
+          onKeyDown={(e) => {
+            if (isTyping) return;
+            onKeyDown(e);
+          }}
+          style={{ fontFamily: "var(--open-sans)" }}
         />
         <button
           aria-label="Send"
-          onClick={onSend}
-          disabled={text.trim() === "" || isLoading}
-          className="h-fit pl-3 pr-2.5 py-3 rounded cursor-pointer bg-(--primary) text-white text-sm hover:opacity-90"
+          onClick={() => {
+            if (isTyping) return;
+            onSend();
+          }}
+          disabled={text.trim() === "" || isTyping}
+          className="h-fit pl-2.5 pr-1.5 py-2 transition-color duration-150 rounded cursor-pointer bg-(--primary) hover:bg-(--primary-light) disabled:bg-gray-400 disabled:pointer-none disabled:cursor-default text-white text-sm"
         >
           <SendIcon size={16} />
         </button>

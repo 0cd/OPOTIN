@@ -1,0 +1,12 @@
+{
+  "name": "opotin-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "concurrently --names \"CLIENT,SERVER\" --prefix \"[{name}]\" --prefix-colors \"cyan.bold,magenta.bold\" \"npm --prefix client run dev\" \"npm --prefix server start\"",
+    "install-all": "concurrently --names \"CLIENT,SERVER\" --prefix \"[{name}]\" --prefix-colors \"cyan.bold,magenta.bold\" \"npm --prefix client install\" \"npm --prefix server install\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0"
+  }
+}

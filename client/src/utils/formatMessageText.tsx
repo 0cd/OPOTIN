@@ -3,6 +3,22 @@ import remarkGfm from "remark-gfm";
 import { type JSX } from "react";
 
 /**
+ * Pre-processes raw chatbot text before markdown rendering:
+ * - Replaces " [at] " with "@" so obfuscated emails render correctly
+ * - Removes single-character markdown links like [1](...) or [x](...) that lead nowhere
+ */
+function preprocessText(text: string): string {
+  return (
+    text
+      // Replace obfuscated email [at] notation
+      .replace(/ \[at\] /g, "@")
+      // Remove junk single-character links e.g. [1](https://...) or [x](...)
+      // Keeps the surrounding text intact, just strips the link entirely
+      .replace(/\[.\]\([^)]*\)/g, "")
+  );
+}
+
+/**
  * @param {string} text The markdown text to format
  * @returns {JSX.Element} A JSX element containing the formatted content
  * @description Formats markdown text from chatbot responses into React components
@@ -58,20 +74,28 @@ export function formatMessageText(text: string): JSX.Element {
         ),
         li: ({ children }) => <li className="leading-snug">{children}</li>,
 
-        // Links
-        a: (
-          {
-            /*href, children */
-          },
-        ) => null,
-        // <a
-        //   href={href}
-        //   target="_blank"
-        //   rel="noopener noreferrer"
-        //   className="text-blue-600 hover:text-blue-800 underline"
-        // >
-        //   {children}
-        // </a>
+        // Links — filter out junk single-character links that slipped through,
+        // and render mailto: links as plain styled anchors
+        a: ({ href, children }) => {
+          const label = String(children).trim();
+
+          // Drop any link whose visible text is a single character (digit or letter)
+          // These are Copilot citation artifacts with no user value
+          if (label.length === 1) {
+            return null;
+          }
+
+          return (
+            <a
+              href={href}
+              target={href?.startsWith("mailto:") ? "_self" : "_blank"}
+              rel="noopener noreferrer"
+              className="text-(--primary-light) hover:text-(--primary-muted) underline"
+            >
+              {children}
+            </a>
+          );
+        },
 
         // Inline code
         code: ({ children, className }) => {
@@ -145,7 +169,7 @@ export function formatMessageText(text: string): JSX.Element {
         br: () => <br />,
       }}
     >
-      {text}
+      {preprocessText(text)}
     </ReactMarkdown>
   );
 }

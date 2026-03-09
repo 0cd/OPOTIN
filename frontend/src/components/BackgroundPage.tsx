@@ -56,7 +56,11 @@ const BackgroundPage = () => {
   return (
     <div className="min-h-screen bg-background  font-(--open-sans)">
       {/* Top Header Bar */}
-      <header className="bg-(--primary) text-white">
+      <header
+        className="bg-(--primary) text-white"
+        style={{ boxShadow: "0px 5px 20px -4px rgba(110, 93, 147, 0.1)" }}
+      >
+        {/* Logo and Navigation */}
         <div className="max-w-323.75 mx-auto px-3.75 flex items-center justify-between h-14.75">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -96,41 +100,41 @@ const BackgroundPage = () => {
             </a>
           </nav>
         </div>
-      </header>
 
-      {/* Purple sub-header */}
-      <div className="bg-(--primary-dark) text-white">
-        <div className="flex items-center max-w-323.75 mx-auto px-3.75 py-3 h-14.75">
-          <span className="font-semibold text-lg tracking-wide">
-            TAMK Student's Guide
-          </span>
-        </div>
-      </div>
-
-      {/* Navigation bar */}
-      <nav className="bg-background shadow-lg text-(--primary)">
-        <div className="max-w-323.75 mx-auto px-3.75 h-14.75 flex items-center justify-between">
-          <div className="flex gap-10">
-            <a
-              href="#"
-              className="text-[16px] px-1.25 h-full py-4.25 text-sm font-semibold text-primary border-b-[3px] border-primary"
-            >
-              Instructions for students
-            </a>
-            <a
-              href="#"
-              className="text-[16px] px-1.25 h-full py-4.25 text-sm text-muted-foreground hover:text-primary font-semibold flex items-center gap-1 transition-colors"
-            >
-              <ExternalLink className="w-4.5 h-4.5" />
-              Curricula and course offerings
-            </a>
+        {/* Purple sub-header */}
+        <div className="bg-(--primary-dark) text-white">
+          <div className="flex items-center max-w-323.75 mx-auto px-3.75 py-3 h-14.75">
+            <span className="font-semibold text-lg tracking-wide">
+              TAMK Student's Guide
+            </span>
           </div>
-          <button className="flex items-center gap-2 text-[16px] font-semibold text-foreground hover:text-(--primary-light) py-4.25 transition-colors">
-            <Search className="w-6 h-6" />
-            Search
-          </button>
         </div>
-      </nav>
+
+        {/* Navigation bar */}
+        <nav className="bg-white text-(--primary)">
+          <div className="max-w-323.75 mx-auto px-3.75 h-14.75 flex items-center justify-between">
+            <div className="flex gap-10">
+              <a
+                href="#"
+                className="text-[16px] px-1.25 h-full py-4.25 text-sm font-semibold text-primary border-b-[3px] border-primary"
+              >
+                Instructions for students
+              </a>
+              <a
+                href="#"
+                className="text-[16px] px-1.25 h-full py-4.25 text-sm text-muted-foreground hover:text-primary font-semibold flex items-center gap-1 transition-colors"
+              >
+                <ExternalLink className="w-4.5 h-4.5" />
+                Curricula and course offerings
+              </a>
+            </div>
+            <button className="flex items-center gap-2 text-[16px] font-semibold text-foreground hover:text-(--primary-light) py-4.25 transition-colors">
+              <Search className="w-6 h-6" />
+              Search
+            </button>
+          </div>
+        </nav>
+      </header>
 
       {/* Hero Banner */}
       <div className="relative max-w-323.75 mx-auto px-3.75 mt-7.5">
@@ -192,7 +196,7 @@ const BackgroundPage = () => {
         </div>
 
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 mt-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 mt-15">
           {cards.map((card) => (
             <a
               key={card.title}

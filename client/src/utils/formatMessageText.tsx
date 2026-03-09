@@ -5,15 +5,23 @@ import { type JSX } from "react";
 /**
  * Pre-processes raw chatbot text before markdown rendering:
  * - Replaces " [at] " with "@" so obfuscated emails render correctly
+ * - Replaces "[dot]" with "." in obfuscated addresses
+ * - Strips redundant parenthesised obfuscated duplicates like (email[dot]tamk[at]tuni[dot]fi)
+ *   that Copilot appends right after a real mailto: link
  * - Removes single-character markdown links like [1](...) or [x](...) that lead nowhere
  */
 function preprocessText(text: string): string {
   return (
     text
-      // Replace obfuscated email [at] notation
+      // Remove redundant obfuscated email duplicates in parentheses FIRST,
+      // before we expand [at]/[dot] — so the pattern still matches them
+      // e.g. " (parvi[dot]tamk[at]tuni[dot]fi)" → ""
+      .replace(/\s*\([^)]*\[(?:dot|at)\][^)]*\)/g, "")
+      // Replace obfuscated [at] notation
       .replace(/ \[at\] /g, "@")
+      // Replace obfuscated [dot] notation (with or without surrounding spaces)
+      .replace(/ ?\[dot\] ?/g, ".")
       // Remove junk single-character links e.g. [1](https://...) or [x](...)
-      // Keeps the surrounding text intact, just strips the link entirely
       .replace(/\[.\]\([^)]*\)/g, "")
   );
 }

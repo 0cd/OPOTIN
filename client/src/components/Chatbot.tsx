@@ -35,12 +35,19 @@ export default function Chatbot(): JSX.Element {
     useState<DirectLineConversation | null>(() => {
       try {
         const raw = sessionStorage.getItem(CONVERSATION_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
+        const parsed = raw ? JSON.parse(raw) : null;
+        conversationRef.current = parsed;
+        return parsed;
       } catch (e) {
         console.error("Failed to load conversation", e);
         return null;
       }
     });
+  // Ref mirror of conversation — always in sync, readable synchronously.
+  // sendMessage reads this instead of the state variable to avoid the race
+  // condition where state hasn't re-rendered yet after initializeConversation.
+  const conversationRef = useRef<DirectLineConversation | null>(null);
+
   const watermarkRef = useRef<string>(
     sessionStorage.getItem(WATERMARK_STORAGE_KEY) || "",
   );
@@ -144,6 +151,7 @@ export default function Chatbot(): JSX.Element {
       }
 
       const data: DirectLineConversation = await response.json();
+      conversationRef.current = data;
       setConversation(data);
     } catch (error) {
       console.error("Error initializing conversation:", error);
@@ -260,9 +268,9 @@ export default function Chatbot(): JSX.Element {
         reconnectTimeoutRef.current = setTimeout(() => {
           if (
             sessionIdRef.current === sessionIdAtConnect &&
-            conversation?.streamUrl
+            conversationRef.current?.streamUrl
           ) {
-            connectWebSocket(conversation.streamUrl);
+            connectWebSocket(conversationRef.current.streamUrl);
           }
         }, 3000);
       };
@@ -272,8 +280,10 @@ export default function Chatbot(): JSX.Element {
   }
 
   async function sendMessage(textToSend: string) {
-    if (!textToSend.trim() || !conversation) {
-      if (!conversation) {
+    // Read from ref, not state — avoids the race where state hasn't updated
+    // yet after initializeConversation resolves for first-time users
+    if (!textToSend.trim() || !conversationRef.current) {
+      if (!conversationRef.current) {
         console.error("Conversation not initialized");
       }
       return;
@@ -310,7 +320,7 @@ export default function Chatbot(): JSX.Element {
 
     try {
       const response = await fetch(
-        `${SERVER_URL}/conversation/${conversation.conversationId}`,
+        `${SERVER_URL}/conversation/${conversationRef.current!.conversationId}`,
         {
           method: "POST",
           headers: {
@@ -373,6 +383,7 @@ export default function Chatbot(): JSX.Element {
     setMessages([]);
     setIsTyping(false);
     setConversation(null);
+    conversationRef.current = null;
     watermarkRef.current = "";
     sessionStorage.removeItem(STORAGE_KEY);
     sessionStorage.removeItem(CONVERSATION_STORAGE_KEY);

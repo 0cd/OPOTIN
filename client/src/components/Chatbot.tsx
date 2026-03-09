@@ -35,12 +35,19 @@ export default function Chatbot(): JSX.Element {
     useState<DirectLineConversation | null>(() => {
       try {
         const raw = sessionStorage.getItem(CONVERSATION_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
+        const parsed = raw ? JSON.parse(raw) : null;
+        conversationRef.current = parsed;
+        return parsed;
       } catch (e) {
         console.error("Failed to load conversation", e);
         return null;
       }
     });
+  // Ref mirror of conversation — always in sync, readable synchronously.
+  // sendMessage reads this instead of the state variable to avoid the race
+  // condition where state hasn't re-rendered yet after initializeConversation.
+  const conversationRef = useRef<DirectLineConversation | null>(null);
+
   const watermarkRef = useRef<string>(
     sessionStorage.getItem(WATERMARK_STORAGE_KEY) || "",
   );
@@ -48,6 +55,10 @@ export default function Chatbot(): JSX.Element {
     null,
   );
   const responseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Incremented on every clearChat() — WebSocket callbacks capture this value
+  // at creation time and bail out if it no longer matches, discarding stale replies.
+  const sessionIdRef = useRef<number>(0);
 
   // Persist to sessionStorage on change
   useEffect(() => {
@@ -140,6 +151,7 @@ export default function Chatbot(): JSX.Element {
       }
 
       const data: DirectLineConversation = await response.json();
+      conversationRef.current = data;
       setConversation(data);
     } catch (error) {
       console.error("Error initializing conversation:", error);
@@ -153,7 +165,6 @@ export default function Chatbot(): JSX.Element {
   function handleScroll() {
     if (listRef.current) {
       const { scrollTop, clientHeight, scrollHeight } = listRef.current;
-      // Check if scrolled to bottom
       const isBottom = scrollTop + clientHeight >= scrollHeight - 200;
       setIsAtBottom(isBottom);
     }
@@ -170,11 +181,21 @@ export default function Chatbot(): JSX.Element {
   }
 
   function connectWebSocket(streamUrl: string) {
+    // Capture the session ID at the time this WebSocket is created.
+    // If clearChat() is called later, sessionIdRef.current will be incremented
+    // and this socket's callbacks will silently discard any arriving messages.
+    const sessionIdAtConnect = sessionIdRef.current;
+
     try {
       const ws = new WebSocket(streamUrl);
       wsRef.current = ws;
 
       ws.onmessage = (event) => {
+        // Stale socket — session was reset while this message was in flight
+        if (sessionIdRef.current !== sessionIdAtConnect) {
+          return;
+        }
+
         try {
           // Skip empty messages or non-JSON data
           if (!event.data || event.data.trim() === "") {
@@ -243,10 +264,13 @@ export default function Chatbot(): JSX.Element {
 
       ws.onclose = () => {
         wsRef.current = null;
-        // Attempt to reconnect after 3 seconds
+        // Only reconnect if this socket still belongs to the current session
         reconnectTimeoutRef.current = setTimeout(() => {
-          if (conversation?.streamUrl) {
-            connectWebSocket(conversation.streamUrl);
+          if (
+            sessionIdRef.current === sessionIdAtConnect &&
+            conversationRef.current?.streamUrl
+          ) {
+            connectWebSocket(conversationRef.current.streamUrl);
           }
         }, 3000);
       };
@@ -256,8 +280,10 @@ export default function Chatbot(): JSX.Element {
   }
 
   async function sendMessage(textToSend: string) {
-    if (!textToSend.trim() || !conversation) {
-      if (!conversation) {
+    // Read from ref, not state — avoids the race where state hasn't updated
+    // yet after initializeConversation resolves for first-time users
+    if (!textToSend.trim() || !conversationRef.current) {
+      if (!conversationRef.current) {
         console.error("Conversation not initialized");
       }
       return;
@@ -271,7 +297,6 @@ export default function Chatbot(): JSX.Element {
     };
     setMessages((prev) => [...prev, userMessage]);
 
-    // Show typing indicator and scroll to bottom
     setIsTyping(true);
     scrollToBottom();
 
@@ -291,11 +316,11 @@ export default function Chatbot(): JSX.Element {
       };
       setMessages((prev) => [...prev, timeoutMessage]);
       responseTimeoutRef.current = null;
-    }, 60000); // 1 minute in milliseconds
+    }, 60000);
 
     try {
       const response = await fetch(
-        `${SERVER_URL}/conversation/${conversation.conversationId}`,
+        `${SERVER_URL}/conversation/${conversationRef.current!.conversationId}`,
         {
           method: "POST",
           headers: {
@@ -333,20 +358,39 @@ export default function Chatbot(): JSX.Element {
   }
 
   function clearChat() {
-    setMessages([]);
-    setConversation(null);
-    watermarkRef.current = "";
-    sessionStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem(CONVERSATION_STORAGE_KEY);
-    sessionStorage.removeItem(WATERMARK_STORAGE_KEY);
-    // Clear any pending timeouts
+    // Bump the session ID — all existing WebSocket callbacks will see a mismatch
+    // and discard any in-flight replies from the previous conversation
+    sessionIdRef.current += 1;
+
+    // Hard-close the current WebSocket so no more messages arrive on it
+    if (wsRef.current) {
+      wsRef.current.onclose = null; // prevent the auto-reconnect from firing
+      wsRef.current.close();
+      wsRef.current = null;
+    }
+
+    // Cancel all pending timers
     if (responseTimeoutRef.current) {
       clearTimeout(responseTimeoutRef.current);
       responseTimeoutRef.current = null;
     }
-    // Reinitialize conversation to start fresh
-    initializeConversation();
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current);
+      reconnectTimeoutRef.current = null;
+    }
+
+    // Reset all state and storage
+    setMessages([]);
     setIsTyping(false);
+    setConversation(null);
+    conversationRef.current = null;
+    watermarkRef.current = "";
+    sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(CONVERSATION_STORAGE_KEY);
+    sessionStorage.removeItem(WATERMARK_STORAGE_KEY);
+
+    // Start a fresh conversation
+    initializeConversation();
   }
 
   function handleSend() {

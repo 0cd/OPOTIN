@@ -44,6 +44,7 @@ export default function ChatInput({
 
       <div className="flex items-center gap-2">
         <textarea
+          name="Message Input"
           ref={textareaRef}
           rows={1}
           className="flex-1 px-3 py-2 border transition-all duration-150 border-gray-200 rounded hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-(--primary) text-sm resize-none overflow-y-hidden"
@@ -57,7 +58,8 @@ export default function ChatInput({
           style={{ fontFamily: "var(--open-sans)" }}
         />
         <button
-          aria-label="Send"
+          name="Send Message"
+          aria-label="Send Message"
           onClick={() => {
             if (isTyping) return;
             onSend();

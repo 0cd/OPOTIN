@@ -12,6 +12,9 @@ const WATERMARK_STORAGE_KEY = "opotin_watermark";
 const SERVER_URL = "http://localhost:3000";
 const AVATAR_URL =
   "https://api.dicebear.com/9.x/bottts/svg?baseColor=4e008e&mouth=smile02&texture[]&top=antenna,antennaCrooked&seed=Ryan";
+// Snap heights as svh units
+const HEIGHT_DEFAULT = 57;
+const HEIGHT_EXPANDED = 92;
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
@@ -33,6 +36,8 @@ export default function Chatbot(): JSX.Element {
   const wsRef = useRef<WebSocket | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [isAtBottom, setIsAtBottom] = useState(true);
+  const [snapState, setSnapState] = useState<"default" | "expanded">("default");
+
   // Ref mirror of conversation — always in sync, readable synchronously.
   // sendMessage reads this instead of the state variable to avoid the race
   // condition where state hasn't re-rendered yet after initializeConversation.
@@ -409,51 +414,97 @@ export default function Chatbot(): JSX.Element {
     }
   }
 
-  // ── Swipe-to-close (mobile bottom sheet) ──────────────────────────────
+  // -- Drag-to-resize / drag-to-close handle --
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const dragStartYRef = useRef<number | null>(null);
-  const dragCurrentYRef = useRef<number>(0);
+  // live pixel offset applied during drag (+ = down, - = up)
+  const dragOffsetRef = useRef<number>(0);
 
   function onDragStart(clientY: number) {
     dragStartYRef.current = clientY;
-    dragCurrentYRef.current = 0;
-    if (sheetRef.current) {
-      sheetRef.current.style.transition = "none";
-    }
+    dragOffsetRef.current = 0;
+    // Disable CSS transition while dragging so it follows the finger instantly
+    if (sheetRef.current) sheetRef.current.style.transition = "none";
   }
 
   function onDragMove(clientY: number) {
-    if (dragStartYRef.current === null) return;
-    // Only allow dragging downward
-    const delta = Math.max(0, clientY - dragStartYRef.current);
-    dragCurrentYRef.current = delta;
-    if (sheetRef.current) {
-      sheetRef.current.style.transform = `translateY(${delta}px)`;
-    }
+    if (dragStartYRef.current === null || !sheetRef.current) return;
+
+    const delta = clientY - dragStartYRef.current; // + = dragging down, - = dragging up
+    dragOffsetRef.current = delta;
+
+    const vh = window.innerHeight;
+    const baseHeightPx =
+      snapState === "expanded"
+        ? (HEIGHT_EXPANDED / 100) * vh
+        : (HEIGHT_DEFAULT / 100) * vh;
+
+    // New height = base height minus the drag delta (drag up → taller, drag down → shorter)
+    const newHeightPx = Math.max(
+      120, // absolute minimum so sheet never disappears while dragging
+      Math.min(vh * 0.96, baseHeightPx - delta),
+    );
+
+    sheetRef.current.style.height = `${newHeightPx}px`;
+    // Keep bottom pinned; no translateY needed — height change does the work
+    sheetRef.current.style.transform = "translateY(0)";
   }
 
   function onDragEnd() {
-    if (dragStartYRef.current === null) return;
+    if (dragStartYRef.current === null || !sheetRef.current) return;
+
+    const delta = dragOffsetRef.current; // + = dragged down, - = dragged up
     dragStartYRef.current = null;
-    if (sheetRef.current) {
-      // Restore CSS-controlled transition and position
-      sheetRef.current.style.transition = "";
-      sheetRef.current.style.transform = "";
+    dragOffsetRef.current = 0;
+
+    // Re-enable transitions before snapping
+    sheetRef.current.style.transition = "";
+    sheetRef.current.style.height = "";
+    sheetRef.current.style.transform = "";
+
+    const EXPAND_THRESHOLD = -60; // drag up 60px → expand
+    const COLLAPSE_THRESHOLD = 60; // drag down 60px → collapse / close
+
+    if (snapState === "default") {
+      if (delta < EXPAND_THRESHOLD) {
+        setSnapState("expanded");
+      } else if (delta > COLLAPSE_THRESHOLD) {
+        setOpen(false);
+      }
+      // else: small movement → snap back to default (CSS takes over)
+    } else {
+      // currently expanded
+      if (delta > COLLAPSE_THRESHOLD) {
+        setSnapState("default");
+      }
+      // dragging further up from expanded does nothing (already at max)
     }
-    // Close if dragged more than 80px downward
-    if (dragCurrentYRef.current > 80) {
-      setOpen(false);
-    }
-    dragCurrentYRef.current = 0;
   }
 
-  const dragHandlers = {
+  const handleDragHandlers = {
     onTouchStart: (e: React.TouchEvent) => onDragStart(e.touches[0].clientY),
     onTouchMove: (e: React.TouchEvent) => onDragMove(e.touches[0].clientY),
     onTouchEnd: onDragEnd,
+    // Mouse support for dev/desktop testing
+    onMouseDown: (e: React.MouseEvent) => {
+      onDragStart(e.clientY);
+      const onMove = (ev: MouseEvent) => onDragMove(ev.clientY);
+      const onUp = () => {
+        onDragEnd();
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+      };
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    },
   };
 
-  // Shared message list + input used in both mobile and desktop panels
+  // Derive the CSS height class for the current snap state
+  const sheetHeightStyle =
+    snapState === "expanded"
+      ? { height: `${HEIGHT_EXPANDED}svh` }
+      : { height: `${HEIGHT_DEFAULT}svh` };
+
   const chatBody = (
     <>
       <div
@@ -485,7 +536,7 @@ export default function Chatbot(): JSX.Element {
 
   return (
     <>
-      {/* ── MOBILE ────────────────────────────────────────────────────────── */}
+      {/* -- MOBILE -- */}
 
       {/* Backdrop */}
       <div
@@ -497,7 +548,7 @@ export default function Chatbot(): JSX.Element {
         }`}
       />
 
-      {/* FAB — avatar circle button */}
+      {/* FAB */}
       <button
         onClick={() => setOpen(!open)}
         aria-label={open ? "Close chat" : "Open chat"}
@@ -511,23 +562,28 @@ export default function Chatbot(): JSX.Element {
         />
       </button>
 
-      {/* -- MOBILE -- */}
+      {/* Bottom sheet */}
       <div
         ref={sheetRef}
-        className={`sm:hidden fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-white rounded-t-2xl overflow-hidden shadow-[0_-8px_40px_rgba(0,0,0,0.18)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] min-h-85 h-[57svh] ${
+        className={`sm:hidden fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-white rounded-t-2xl overflow-hidden shadow-[0_-8px_40px_rgba(0,0,0,0.18)] transition-[height,transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] min-h-85 ${
           open
             ? "translate-y-0 opacity-100 pointer-events-auto"
             : "translate-y-full opacity-0 pointer-events-none"
         }`}
-        style={{ fontFamily: "var(--open-sans)" }}
+        style={{ fontFamily: "var(--open-sans)", ...sheetHeightStyle }}
       >
-        {/* Drag handle — touch here to swipe down and close */}
+        {/* Drag handle */}
         <div
-          className="flex justify-center pt-4 pb-1 shrink-0 cursor-grab active:cursor-grabbing touch-none"
-          {...dragHandlers}
+          className="flex justify-center pt-4 pb-1 shrink-0 cursor-grab active:cursor-grabbing touch-none select-none"
+          {...handleDragHandlers}
         >
-          <div className="w-10 h-1 rounded-full bg-gray-300" />
+          <div
+            className={`rounded-full bg-gray-300 transition-all duration-200 ${
+              snapState === "expanded" ? "w-6 h-1" : "w-10 h-1"
+            }`}
+          />
         </div>
+
         <ChatHeader
           open={open}
           setOpen={setOpen}

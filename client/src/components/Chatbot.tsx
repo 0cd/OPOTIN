@@ -9,7 +9,6 @@ import type { DirectLineConversation } from "../types";
 const STORAGE_KEY = "opotin_chat_messages";
 const CONVERSATION_STORAGE_KEY = "opotin_conversation";
 const WATERMARK_STORAGE_KEY = "opotin_watermark";
-const SERVER_URL = "http://localhost:3000";
 const AVATAR_URL =
   "https://api.dicebear.com/9.x/bottts/svg?baseColor=4e008e&mouth=smile02&texture[]&top=antenna,antennaCrooked&seed=Ryan";
 
@@ -141,7 +140,7 @@ export default function Chatbot(): JSX.Element {
     }
 
     try {
-      const response = await fetch(`${SERVER_URL}/conversation`, {
+      const response = await fetch(`/conversation`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -324,7 +323,7 @@ export default function Chatbot(): JSX.Element {
 
     try {
       const response = await fetch(
-        `${SERVER_URL}/conversation/${conversationRef.current!.conversationId}`,
+        `/conversation/${conversationRef.current!.conversationId}`,
         {
           method: "POST",
           headers: {

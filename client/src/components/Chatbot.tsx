@@ -453,6 +453,7 @@ export default function Chatbot(): JSX.Element {
     onTouchMove: (e: React.TouchEvent) => onDragMove(e.touches[0].clientY),
     onTouchEnd: onDragEnd,
     onMouseDown: (e: React.MouseEvent) => {
+      e.preventDefault();
       onDragStart(e.clientY);
       const onMove = (ev: MouseEvent) => onDragMove(ev.clientY);
       const onUp = () => {

@@ -10,6 +10,8 @@ const STORAGE_KEY = "opotin_chat_messages";
 const CONVERSATION_STORAGE_KEY = "opotin_conversation";
 const WATERMARK_STORAGE_KEY = "opotin_watermark";
 const SERVER_URL = "http://localhost:3000";
+const AVATAR_URL =
+  "https://api.dicebear.com/9.x/bottts/svg?baseColor=4e008e&mouth=smile02&texture[]&top=antenna,antennaCrooked&seed=Ryan";
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
@@ -31,6 +33,12 @@ export default function Chatbot(): JSX.Element {
   const wsRef = useRef<WebSocket | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [isAtBottom, setIsAtBottom] = useState(true);
+
+  // Ref mirror of conversation — always in sync, readable synchronously.
+  // sendMessage reads this instead of the state variable to avoid the race
+  // condition where state hasn't re-rendered yet after initializeConversation.
+  const conversationRef = useRef<DirectLineConversation | null>(null);
+
   const [conversation, setConversation] =
     useState<DirectLineConversation | null>(() => {
       try {
@@ -43,10 +51,6 @@ export default function Chatbot(): JSX.Element {
         return null;
       }
     });
-  // Ref mirror of conversation — always in sync, readable synchronously.
-  // sendMessage reads this instead of the state variable to avoid the race
-  // condition where state hasn't re-rendered yet after initializeConversation.
-  const conversationRef = useRef<DirectLineConversation | null>(null);
 
   const watermarkRef = useRef<string>(
     sessionStorage.getItem(WATERMARK_STORAGE_KEY) || "",
@@ -406,52 +410,156 @@ export default function Chatbot(): JSX.Element {
     }
   }
 
+  // ── Drag handle — swipe down to close ───────────────────────────────────
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const dragStartYRef = useRef<number | null>(null);
+  const dragOffsetRef = useRef<number>(0);
+
+  function onDragStart(clientY: number) {
+    dragStartYRef.current = clientY;
+    dragOffsetRef.current = 0;
+    if (sheetRef.current) sheetRef.current.style.transition = "none";
+  }
+
+  function onDragMove(clientY: number) {
+    if (dragStartYRef.current === null || !sheetRef.current) return;
+    // Only allow dragging downward
+    const delta = Math.max(0, clientY - dragStartYRef.current);
+    dragOffsetRef.current = delta;
+    sheetRef.current.style.transform = `translateY(${delta}px)`;
+  }
+
+  function onDragEnd() {
+    if (dragStartYRef.current === null || !sheetRef.current) return;
+    const delta = dragOffsetRef.current;
+    dragStartYRef.current = null;
+    dragOffsetRef.current = 0;
+
+    // Re-enable transition before resolving
+    sheetRef.current.style.transition = "";
+
+    if (delta > 80) {
+      // Dragged far enough — close. Clear inline transform; CSS open/close takes over.
+      sheetRef.current.style.transform = "";
+      setOpen(false);
+    } else {
+      // Not far enough — spring back
+      sheetRef.current.style.transform = "";
+    }
+  }
+
+  const handleDragHandlers = {
+    onTouchStart: (e: React.TouchEvent) => onDragStart(e.touches[0].clientY),
+    onTouchMove: (e: React.TouchEvent) => onDragMove(e.touches[0].clientY),
+    onTouchEnd: onDragEnd,
+    onMouseDown: (e: React.MouseEvent) => {
+      e.preventDefault();
+      onDragStart(e.clientY);
+      const onMove = (ev: MouseEvent) => onDragMove(ev.clientY);
+      const onUp = () => {
+        onDragEnd();
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+      };
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    },
+  };
+
+  const chatBody = (
+    <>
+      <div
+        ref={listRef}
+        onScroll={handleScroll}
+        className="flex flex-col relative gap-3 flex-1 p-3 pr-2 overflow-auto bg-gray-50 chatbot-scrollbar"
+      >
+        {messages.length === 0 && (
+          <p className="text-xs text-gray-400 text-center my-auto">
+            No messages yet. Say hi!
+          </p>
+        )}
+        {messages.map((message) => (
+          <ChatMessage key={message.id} message={message} />
+        ))}
+        {isTyping && <LoadingIndicator />}
+      </div>
+      <ChatInput
+        text={text}
+        setText={setText}
+        onSend={handleSend}
+        onKeyDown={onKeyDown}
+        isTyping={isTyping}
+        scrollToBottom={scrollToBottom}
+        isAtBottom={isAtBottom}
+      />
+    </>
+  );
+
   return (
-    <div className="fixed bottom-0 right-4 z-50">
-      <div className="flex items-end">
-        {/* Chat window */}
+    <>
+      {/* ── MOBILE ──────────────────────────────────────────────────────── */}
+
+      {/* Backdrop */}
+      <div
+        onClick={() => setOpen(false)}
+        className={`sm:hidden fixed inset-0 z-40 bg-black/35 transition-opacity duration-300 ${
+          open
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
+        }`}
+      />
+
+      {/* FAB */}
+      <button
+        onClick={() => setOpen(!open)}
+        aria-label={open ? "Close chat" : "Open chat"}
+        className="sm:hidden fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-white shadow-[0_4px_24px_rgba(78,0,142,0.45)] flex items-center justify-center border-0 p-0 cursor-pointer active:scale-90 transition-transform duration-150"
+      >
+        <img
+          src={AVATAR_URL}
+          alt="Chatbot"
+          draggable={false}
+          className="w-10 h-10 rounded-full pointer-events-none select-none"
+        />
+      </button>
+
+      {/* Bottom sheet */}
+      <div
+        ref={sheetRef}
+        className={`sm:hidden fixed bottom-0 left-0 right-0 z-50 flex flex-col bg-white rounded-t-2xl overflow-hidden shadow-[0_-8px_40px_rgba(0,0,0,0.18)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] h-[57svh] min-h-85 ${
+          open
+            ? "translate-y-0 opacity-100 pointer-events-auto"
+            : "translate-y-full opacity-0 pointer-events-none"
+        }`}
+        style={{ fontFamily: "var(--open-sans)" }}
+      >
+        {/* Drag handle — swipe down to close */}
         <div
-          className={`flex flex-col shadow-xl rounded-t-lg overflow-hidden bg-white border border-gray-200 transition-all duration-200 w-80 ${
-            open ? "h-125" : "h-12"
-          }`}
+          className="flex justify-center pt-4 pb-1 shrink-0 cursor-grab active:cursor-grabbing touch-none select-none"
+          {...handleDragHandlers}
+        >
+          <div className="w-10 h-1 rounded-full bg-gray-300" />
+        </div>
+
+        <ChatHeader
+          open={open}
+          setOpen={setOpen}
+          clearChat={clearChat}
+          isMobile
+        />
+        {chatBody}
+      </div>
+
+      {/* ── DESKTOP ─────────────────────────────────────────────────────── */}
+      <div className="hidden sm:block fixed bottom-0 right-4 z-50">
+        <div
+          className={`flex flex-col shadow-xl rounded-t-lg overflow-hidden bg-white border border-gray-200 transition-all duration-200 w-80 ${open ? "h-125" : "h-12"}`}
           style={{ fontFamily: "var(--open-sans)" }}
         >
           <ChatHeader open={open} setOpen={setOpen} clearChat={clearChat} />
-
-          {/* Messages and input*/}
-          {open && (
-            <>
-              <div
-                ref={listRef}
-                onScroll={handleScroll}
-                className="flex flex-col relative gap-3 flex-1 p-3 pr-2 overflow-auto bg-gray-50 chatbot-scrollbar"
-              >
-                {messages.length === 0 && (
-                  <p className="text-xs text-gray-400 text-center my-auto">
-                    No messages yet. Say hi!
-                  </p>
-                )}
-
-                {messages.map((message) => (
-                  <ChatMessage key={message.id} message={message} />
-                ))}
-
-                {isTyping && <LoadingIndicator />}
-              </div>
-
-              <ChatInput
-                text={text}
-                setText={setText}
-                onSend={handleSend}
-                onKeyDown={onKeyDown}
-                isTyping={isTyping}
-                scrollToBottom={scrollToBottom}
-                isAtBottom={isAtBottom}
-              />
-            </>
-          )}
+          {open && chatBody}
         </div>
       </div>
-    </div>
+    </>
   );
 }

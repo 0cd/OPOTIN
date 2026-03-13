@@ -26,14 +26,19 @@ export default function ChatMessage({ message }: Props): JSX.Element {
     <div
       className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
     >
-      <style>
-        {`
-          @keyframes message-appear { from { opacity: 0; transform: translateY(6px); } to { opacity:1; transform: translateY(0);} }
-        `}
-      </style>
+      <style>{`
+        @keyframes message-appear {
+          from { opacity: 0; transform: translateY(6px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
+
       <div
-        className={`max-w-[90%] group flex flex-col gap-1 ${message.sender === "user" ? "items-end" : "items-start"} animate-[message-appear_300ms_ease-in-out]`}
+        className={`max-w-[90%] group flex flex-col gap-1 ${
+          message.sender === "user" ? "items-end" : "items-start"
+        } animate-[message-appear_300ms_ease-in-out]`}
       >
+        {/* Sender label + copy icon row */}
         <div className="flex flex-row w-full gap-2 items-center justify-between px-1">
           {message.sender === "user" ? (
             <Tooltip
@@ -47,7 +52,7 @@ export default function ChatMessage({ message }: Props): JSX.Element {
             </Tooltip>
           ) : null}
 
-          <p className="text-xs text-gray-400 ">
+          <p className="text-xs text-gray-400">
             {message.sender === "user" ? "You" : "Opotin"}
           </p>
 
@@ -64,6 +69,7 @@ export default function ChatMessage({ message }: Props): JSX.Element {
           ) : null}
         </div>
 
+        {/* Bubble */}
         <div
           className={`px-3 py-2 flex flex-col gap-1 rounded-lg text-sm max-w-full overflow-hidden ${
             message.sender === "user"
@@ -79,8 +85,10 @@ export default function ChatMessage({ message }: Props): JSX.Element {
             <p className="whitespace-pre-wrap">{message.text}</p>
           )}
           <p
-            className={`text-[10px] ${message.sender === "user" ? "text-gray-300" : "text-gray-400"} ${
-              message.sender === "user" ? "text-right" : "text-left"
+            className={`text-[10px] ${
+              message.sender === "user"
+                ? "text-gray-300 text-right"
+                : "text-gray-400 text-left"
             }`}
           >
             {formatMessageTimestamp(message.timestamp)}

@@ -31,6 +31,11 @@ export default function Chatbot(): JSX.Element {
   const wsRef = useRef<WebSocket | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [isAtBottom, setIsAtBottom] = useState(true);
+  // Ref mirror of conversation — always in sync, readable synchronously.
+  // sendMessage reads this instead of the state variable to avoid the race
+  // condition where state hasn't re-rendered yet after initializeConversation.
+  const conversationRef = useRef<DirectLineConversation | null>(null);
+
   const [conversation, setConversation] =
     useState<DirectLineConversation | null>(() => {
       try {
@@ -43,10 +48,6 @@ export default function Chatbot(): JSX.Element {
         return null;
       }
     });
-  // Ref mirror of conversation — always in sync, readable synchronously.
-  // sendMessage reads this instead of the state variable to avoid the race
-  // condition where state hasn't re-rendered yet after initializeConversation.
-  const conversationRef = useRef<DirectLineConversation | null>(null);
 
   const watermarkRef = useRef<string>(
     sessionStorage.getItem(WATERMARK_STORAGE_KEY) || "",

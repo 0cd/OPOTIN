@@ -20,4 +20,4 @@ name: Deploy to VM
               git pull origin main
               npm run install-all
               cd client && npm run build && cd ..
-              pm2 restart opotin-server || pm2 start server/index.js --name opotin-server
+              pm2 restart opotin-api || pm2 start server/index.js --name opotin-api

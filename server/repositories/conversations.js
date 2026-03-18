@@ -1,7 +1,12 @@
-const db = require('../db');
+const db = require('../db')
 
-function getConversation(id) {
+function getConversationById(id) {
   const result = db.prepare('SELECT * FROM conversations WHERE id = ?').get(id)
+  return result
+}
+
+function getConversationByConversationId(conversation_id) {
+  const result = db.prepare('SELECT * FROM conversations WHERE conversation_id = ?').get(conversation_id)
   return result
 }
 
@@ -15,8 +20,27 @@ function createConversation(conversation_id) {
   return result
 }
 
+function updateConversationRating(conversation_id, rating) {
+  const result = db
+    .prepare('UPDATE conversations SET rating = ? WHERE conversation_id = (?)')
+    .run(rating, conversation_id)
+  return result
+}
+
+function getRatingCounts() {
+  const rows = db.prepare('SELECT rating, COUNT(*) as count FROM conversations GROUP BY rating').all()
+  const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+  for (const row of rows) {
+    counts[row.rating] = row.count
+  }
+  return counts
+}
+
 module.exports = {
-  getConversation,
+  getConversationById,
+  getConversationByConversationId,
   getAllConversations,
   createConversation,
-};
+  updateConversationRating,
+  getRatingCounts,
+}

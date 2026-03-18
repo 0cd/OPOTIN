@@ -74,6 +74,21 @@ These endpoints require the `X-Admin-Token` header set to the value of `ADMIN_TO
 X-Admin-Token: your-admin-token
 ```
 
+### Feedback 
+
+| Method | Endpoint                     | Description                                                 |
+| ------ | ---------------------------- | ----------------------------------------------------------- |
+| `POST` | `/feedback/:conversationId`  | Submit feedback for a conversation                          |
+| `GET`  | `/feedback`                  | Get all feedback entries (requires `X-Admin-Token` header)  |
+
+**Submit feedback** body:
+
+```json
+{ "rating": 4 }
+```
+
+(`rating` is an integer from 1 to 5)
+
 ## Notes
 
 - Add logging

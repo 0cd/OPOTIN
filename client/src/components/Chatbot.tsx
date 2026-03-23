@@ -4,6 +4,7 @@ import ChatHeader from "./ChatHeader";
 import ChatMessage from "./ChatMessage";
 import ChatInput from "./ChatInput";
 import LoadingIndicator from "./LoadingIndicator";
+import GiveFeedback from "./GiveFeedback";
 import type { DirectLineConversation } from "../types";
 
 const STORAGE_KEY = "opotin_chat_messages";
@@ -11,6 +12,11 @@ const CONVERSATION_STORAGE_KEY = "opotin_conversation";
 const WATERMARK_STORAGE_KEY = "opotin_watermark";
 const AVATAR_URL =
   "https://api.dicebear.com/9.x/bottts/svg?baseColor=4e008e&mouth=smile02&texture[]&top=antenna,antennaCrooked&seed=Ryan";
+const DEFAULT_BOT_REPLIES = new Set([
+  "Hello! My name is Opotin and I am the TAMK Student Guide Assistant. I help TAMK students find information about studying, services, graduation, housing, wellbeing, and other student-related topics based on the TAMK Student Guide. How can I help you today?",
+  "I'm sorry, I'm not sure how to help with that. Can you try rephrasing?",
+  "Sorry, the response took too long. Please try again.",
+]);
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
@@ -465,6 +471,11 @@ export default function Chatbot(): JSX.Element {
     },
   };
 
+  const hasNonDefaultBotReply = messages.some(
+    (message) =>
+      message.sender === "bot" && !DEFAULT_BOT_REPLIES.has(message.text.trim()),
+  );
+
   const chatBody = (
     <>
       <div
@@ -482,6 +493,10 @@ export default function Chatbot(): JSX.Element {
         ))}
         {isTyping && <LoadingIndicator />}
       </div>
+      <GiveFeedback
+        conversationId={conversation?.conversationId ?? null}
+        show={hasNonDefaultBotReply}
+      />
       <ChatInput
         text={text}
         setText={setText}

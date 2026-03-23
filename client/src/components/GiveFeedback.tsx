@@ -14,6 +14,7 @@ export default function GiveFeedback({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showThankYou, setShowThankYou] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const thankYouTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -21,6 +22,7 @@ export default function GiveFeedback({
     setIsSubmitting(false);
     setShowThankYou(false);
     setHasSubmitted(false);
+    setErrorMessage(null);
 
     if (thankYouTimeoutRef.current) {
       clearTimeout(thankYouTimeoutRef.current);
@@ -45,18 +47,33 @@ export default function GiveFeedback({
     }
 
     setIsSubmitting(true);
+    setErrorMessage(null);
 
     try {
-      const response = await fetch(`/feedback/${conversationId}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        `http://localhost:3000/feedback/${conversationId}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ rating }),
         },
-        body: JSON.stringify({ rating }),
-      });
+      );
 
       if (!response.ok) {
-        throw new Error(`Failed to submit feedback: ${response.statusText}`);
+        let serverMessage = "Failed to submit feedback.";
+        try {
+          const data = (await response.json()) as { error?: string };
+          if (data?.error) {
+            serverMessage = data.error;
+          }
+        } catch {
+          // Keep fallback message if body is not valid JSON.
+        }
+
+        setErrorMessage(serverMessage);
+        return;
       }
 
       setHasSubmitted(true);
@@ -66,6 +83,7 @@ export default function GiveFeedback({
       }, 3000);
     } catch (error) {
       console.error("Error submitting feedback:", error);
+      setErrorMessage("Unable to reach server. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -112,6 +130,10 @@ export default function GiveFeedback({
               </button>
             ))}
           </div>
+
+          {errorMessage ? (
+            <p className="text-xs text-red-600 text-center">{errorMessage}</p>
+          ) : null}
         </>
       )}
     </div>

@@ -1,0 +1,32 @@
+name: Deploy to VM
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_DEPLOY_KEY }}
+          port: ${{ secrets.VM_PORT }}
+          script: |
+            set -e
+            echo "Starting deployment..."
+            cd /home/ubuntu/professional_software_development/OPOTIN
+            git fetch origin
+            echo "Fetched latest changes"
+            git reset --hard origin/main
+            echo "Reset to origin/main"
+            npm run install-all
+            echo "Installed dependencies"
+            cd client && npm run build && cd ..
+            echo "Built frontend"
+            pm2 restart opotin-api || pm2 start server/index.js --name opotin-api
+            echo "Backend restarted"
+            echo "Deployment complete!"

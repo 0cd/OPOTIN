@@ -1,8 +1,8 @@
-const axios = require('axios');
-const { storeConversation } = require('./conversations');
+const axios = require('axios')
+const { storeConversation } = require('./conversations')
 
-const DIRECT_LINE_SECRET = process.env.DIRECT_LINE_SECRET;
-const DIRECT_LINE_URL = 'https://europe.directline.botframework.com/v3/directline';
+const DIRECT_LINE_SECRET = process.env.DIRECT_LINE_SECRET
+const DIRECT_LINE_URL = 'https://europe.directline.botframework.com/v3/directline'
 
 async function startConversation() {
   const response = await axios.post(
@@ -12,15 +12,15 @@ async function startConversation() {
       headers: {
         Authorization: `Bearer ${DIRECT_LINE_SECRET}`,
       },
-    }
-  );
+    },
+  )
 
-  const { conversationId } = response.data;
+  const { conversationId } = response.data
   if (conversationId) {
-    storeConversation(conversationId);
+    storeConversation(conversationId)
   }
 
-  return response.data;
+  return response.data
 }
 
 async function refreshConversationToken(conversationId, token) {
@@ -31,10 +31,10 @@ async function refreshConversationToken(conversationId, token) {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    }
-  );
+    },
+  )
 
-  return response.data;
+  return response.data
 }
 
 async function sendMessageToConversation(conversationId, text, from) {
@@ -49,23 +49,20 @@ async function sendMessageToConversation(conversationId, text, from) {
       headers: {
         Authorization: `Bearer ${DIRECT_LINE_SECRET}`,
       },
-    }
-  );
+    },
+  )
 
-  return response.data;
+  return response.data
 }
 
 async function getConversationActivities(conversationId) {
-  const response = await axios.get(
-    `${DIRECT_LINE_URL}/conversations/${conversationId}/activities`,
-    {
-      headers: {
-        Authorization: `Bearer ${DIRECT_LINE_SECRET}`,
-      },
-    }
-  );
+  const response = await axios.get(`${DIRECT_LINE_URL}/conversations/${conversationId}/activities`, {
+    headers: {
+      Authorization: `Bearer ${DIRECT_LINE_SECRET}`,
+    },
+  })
 
-  return response.data;
+  return response.data
 }
 
 module.exports = {
@@ -73,4 +70,4 @@ module.exports = {
   refreshConversationToken,
   sendMessageToConversation,
   getConversationActivities,
-};
+}

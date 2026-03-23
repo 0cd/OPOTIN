@@ -4,11 +4,15 @@ import { IoClose as CloseIcon } from "react-icons/io5";
 type Props = {
   conversationId: string | null;
   show: boolean;
+  feedbackAlreadyGiven: boolean;
+  onFeedbackSubmitted: () => void;
 };
 
 export default function GiveFeedback({
   conversationId,
   show,
+  feedbackAlreadyGiven,
+  onFeedbackSubmitted,
 }: Props): JSX.Element {
   const [dismissed, setDismissed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -21,7 +25,7 @@ export default function GiveFeedback({
     setDismissed(false);
     setIsSubmitting(false);
     setShowThankYou(false);
-    setHasSubmitted(false);
+    setHasSubmitted(feedbackAlreadyGiven);
     setErrorMessage(null);
 
     if (thankYouTimeoutRef.current) {
@@ -29,6 +33,10 @@ export default function GiveFeedback({
       thankYouTimeoutRef.current = null;
     }
   }, [conversationId]);
+
+  useEffect(() => {
+    setHasSubmitted(feedbackAlreadyGiven);
+  }, [feedbackAlreadyGiven]);
 
   useEffect(() => {
     return () => {
@@ -39,7 +47,9 @@ export default function GiveFeedback({
   }, []);
 
   const shouldShowPanel =
-    !!conversationId && show && !dismissed && (!hasSubmitted || showThankYou);
+    !!conversationId &&
+    !dismissed &&
+    (showThankYou || (show && !hasSubmitted && !feedbackAlreadyGiven));
 
   async function submitRating(rating: number) {
     if (!conversationId || isSubmitting || hasSubmitted) {
@@ -78,6 +88,7 @@ export default function GiveFeedback({
 
       setHasSubmitted(true);
       setShowThankYou(true);
+      onFeedbackSubmitted();
       thankYouTimeoutRef.current = setTimeout(() => {
         setShowThankYou(false);
       }, 3000);
@@ -97,8 +108,8 @@ export default function GiveFeedback({
           : "max-h-0 opacity-0 translate-y-4 p-0 pointer-events-none"
       }`}
     >
-      {showThankYou ? (
-        <p className="text-sm text-gray-700 text-center">
+      {showThankYou || hasSubmitted ? (
+        <p className="text-sm text-(--primary) text-center">
           Thank you for your feedback!
         </p>
       ) : (
@@ -122,7 +133,7 @@ export default function GiveFeedback({
               <button
                 key={rating}
                 type="button"
-                className="w-8 h-8 rounded border border-gray-300 text-sm font-medium text-gray-700 hover:border-(--primary) hover:text-(--primary) transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-default"
+                className="w-8 h-8 rounded border border-gray-300 text-sm font-medium text-gray-700 hover:border-(--primary) hover:text-white hover:bg-(--primary) transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-default"
                 onClick={() => submitRating(rating)}
                 disabled={isSubmitting}
               >

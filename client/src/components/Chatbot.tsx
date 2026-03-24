@@ -4,13 +4,20 @@ import ChatHeader from "./ChatHeader";
 import ChatMessage from "./ChatMessage";
 import ChatInput from "./ChatInput";
 import LoadingIndicator from "./LoadingIndicator";
+import GiveFeedback from "./GiveFeedback";
 import type { DirectLineConversation } from "../types";
 
 const STORAGE_KEY = "opotin_chat_messages";
 const CONVERSATION_STORAGE_KEY = "opotin_conversation";
 const WATERMARK_STORAGE_KEY = "opotin_watermark";
+const FEEDBACK_GIVEN_STORAGE_KEY = "opotin_feedback_given";
 const AVATAR_URL =
   "https://api.dicebear.com/9.x/bottts/svg?baseColor=4e008e&mouth=smile02&texture[]&top=antenna,antennaCrooked&seed=Ryan";
+const DEFAULT_BOT_REPLIES = new Set([
+  "Hello! My name is Opotin and I am the TAMK Student Guide Assistant. I help TAMK students find information about studying, services, graduation, housing, wellbeing, and other student-related topics based on the TAMK Student Guide. How can I help you today?",
+  "I'm sorry, I'm not sure how to help with that. Can you try rephrasing?",
+  "Sorry, the response took too long. Please try again.",
+]);
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
@@ -58,6 +65,16 @@ export default function Chatbot(): JSX.Element {
     null,
   );
   const responseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [feedbackGivenByConversation, setFeedbackGivenByConversation] =
+    useState<Record<string, boolean>>(() => {
+      try {
+        const raw = sessionStorage.getItem(FEEDBACK_GIVEN_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        console.error("Failed to load feedback state", e);
+        return {};
+      }
+    });
 
   // Incremented on every clearChat() — WebSocket callbacks capture this value
   // at creation time and bail out if it no longer matches, discarding stale replies.
@@ -130,6 +147,18 @@ export default function Chatbot(): JSX.Element {
     }
   }, [conversation]);
 
+  // Persist feedback state to sessionStorage
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        FEEDBACK_GIVEN_STORAGE_KEY,
+        JSON.stringify(feedbackGivenByConversation),
+      );
+    } catch (e) {
+      console.error("Failed to save feedback state", e);
+    }
+  }, [feedbackGivenByConversation]);
+
   async function initializeConversation() {
     // Skip if conversation already exists in session storage
     const existingConversation = sessionStorage.getItem(
@@ -140,7 +169,7 @@ export default function Chatbot(): JSX.Element {
     }
 
     try {
-      const response = await fetch(`/conversation`, {
+      const response = await fetch(`http://localhost:3000/conversation`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -323,7 +352,7 @@ export default function Chatbot(): JSX.Element {
 
     try {
       const response = await fetch(
-        `/conversation/${conversationRef.current!.conversationId}`,
+        `http://localhost:3000/conversation/${conversationRef.current!.conversationId}`,
         {
           method: "POST",
           headers: {
@@ -386,11 +415,13 @@ export default function Chatbot(): JSX.Element {
     setMessages([]);
     setIsTyping(false);
     setConversation(null);
+    setFeedbackGivenByConversation({});
     conversationRef.current = null;
     watermarkRef.current = "";
     sessionStorage.removeItem(STORAGE_KEY);
     sessionStorage.removeItem(CONVERSATION_STORAGE_KEY);
     sessionStorage.removeItem(WATERMARK_STORAGE_KEY);
+    sessionStorage.removeItem(FEEDBACK_GIVEN_STORAGE_KEY);
 
     // Start a fresh conversation
     initializeConversation();
@@ -465,6 +496,27 @@ export default function Chatbot(): JSX.Element {
     },
   };
 
+  const hasNonDefaultBotReply = messages.some(
+    (message) =>
+      message.sender === "bot" && !DEFAULT_BOT_REPLIES.has(message.text.trim()),
+  );
+  const isFeedbackAlreadyGiven = !!(
+    conversation?.conversationId &&
+    feedbackGivenByConversation[conversation.conversationId]
+  );
+
+  function handleFeedbackSubmitted() {
+    const conversationId = conversationRef.current?.conversationId;
+    if (!conversationId) {
+      return;
+    }
+
+    setFeedbackGivenByConversation((prev) => ({
+      ...prev,
+      [conversationId]: true,
+    }));
+  }
+
   const chatBody = (
     <>
       <div
@@ -482,6 +534,12 @@ export default function Chatbot(): JSX.Element {
         ))}
         {isTyping && <LoadingIndicator />}
       </div>
+      <GiveFeedback
+        conversationId={conversation?.conversationId ?? null}
+        show={hasNonDefaultBotReply}
+        feedbackAlreadyGiven={isFeedbackAlreadyGiven}
+        onFeedbackSubmitted={handleFeedbackSubmitted}
+      />
       <ChatInput
         text={text}
         setText={setText}
@@ -490,6 +548,7 @@ export default function Chatbot(): JSX.Element {
         isTyping={isTyping}
         scrollToBottom={scrollToBottom}
         isAtBottom={isAtBottom}
+        isGiveFeedbackVisible={hasNonDefaultBotReply}
       />
     </>
   );
@@ -512,7 +571,7 @@ export default function Chatbot(): JSX.Element {
       <button
         onClick={() => setOpen(!open)}
         aria-label={open ? "Close chat" : "Open chat"}
-        className="sm:hidden fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-white shadow-[0_4px_24px_rgba(78,0,142,0.45)] flex items-center justify-center border-0 p-0 cursor-pointer active:scale-90 transition-transform duration-150"
+        className="sm:hidden fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-white shadow-xl flex items-center justify-center border-0 p-0 cursor-pointer active:scale-90 transition-transform duration-150"
       >
         <img
           src={AVATAR_URL}

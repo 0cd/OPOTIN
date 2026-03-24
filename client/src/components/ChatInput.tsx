@@ -10,6 +10,7 @@ type Props = {
   isTyping?: boolean;
   scrollToBottom: () => void;
   isAtBottom: boolean;
+  isGiveFeedbackVisible?: boolean;
 };
 
 export default function ChatInput({
@@ -20,6 +21,7 @@ export default function ChatInput({
   isTyping = false,
   scrollToBottom,
   isAtBottom,
+  isGiveFeedbackVisible = false,
 }: Props): JSX.Element {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -40,7 +42,11 @@ export default function ChatInput({
 
   return (
     <div className="px-3 relative py-2 border-t border-gray-200 bg-white">
-      <ScrollToBottomButton onClick={scrollToBottom} isActive={!isAtBottom} />
+      <ScrollToBottomButton
+        onClick={scrollToBottom}
+        isActive={!isAtBottom}
+        isGiveFeedbackVisible={isGiveFeedbackVisible}
+      />
 
       <div className="flex items-center gap-2">
         <textarea

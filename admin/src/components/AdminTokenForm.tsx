@@ -65,6 +65,12 @@ export default function AdminTokenForm({
             />
           </div>
 
+          {errorMessage ? (
+            <div className="rounded border border-red-300 bg-red-50 text-red-700 px-4 py-3 text-sm">
+              {errorMessage}
+            </div>
+          ) : null}
+
           <button
             type="submit"
             disabled={isLoading || tokenInput.trim().length === 0}
@@ -74,12 +80,6 @@ export default function AdminTokenForm({
             {isLoading ? "Loading statistics..." : "Enter Dashboard"}
           </button>
         </form>
-
-        {errorMessage ? (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm">
-            {errorMessage}
-          </div>
-        ) : null}
       </section>
     </div>
   );

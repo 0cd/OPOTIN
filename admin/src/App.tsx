@@ -1,10 +1,116 @@
 import "./global.css";
 
+import { useState } from "react";
+import AdminTokenForm from "./components/AdminTokenForm";
+import { AdminTokenProvider, useAdminToken } from "./context/AdminTokenContext";
+import StatisticsDashboard from "./components/StatisticsDashboard";
+import type { FeedbackResponse } from "./types";
+
+const EMPTY_COUNTS = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as const;
+function parseFeedbackResponse(raw: unknown): FeedbackResponse {
+  if (typeof raw !== "object" || raw === null) {
+    throw new Error("Unexpected response format from server");
+  }
+
+  const response = raw as Partial<FeedbackResponse>;
+  const counts = response.counts ?? EMPTY_COUNTS;
+
+  return {
+    counts: {
+      0: Number(counts[0] ?? 0),
+      1: Number(counts[1] ?? 0),
+      2: Number(counts[2] ?? 0),
+      3: Number(counts[3] ?? 0),
+      4: Number(counts[4] ?? 0),
+      5: Number(counts[5] ?? 0),
+    },
+    average: Number(response.average ?? 0),
+  };
+}
+
+function AdminDashboardApp() {
+  const { adminToken, setAdminToken } = useAdminToken();
+  const [feedback, setFeedback] = useState<FeedbackResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const loadFeedback = async (token: string) => {
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const response = await fetch("http://localhost:3000/feedback", {
+        method: "GET",
+        headers: {
+          "X-Admin-Token": token,
+        },
+      });
+
+      const payload = (await response.json()) as unknown;
+
+      if (!response.ok) {
+        const message =
+          typeof payload === "object" &&
+          payload !== null &&
+          "error" in payload &&
+          typeof payload.error === "string"
+            ? payload.error
+            : "Failed to load feedback statistics";
+
+        throw new Error(message);
+      }
+
+      setFeedback(parseFeedbackResponse(payload));
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to load feedback statistics";
+      setFeedback(null);
+      setErrorMessage(message);
+      throw new Error(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleTokenSubmit = async (token: string) => {
+    setAdminToken(token);
+    await loadFeedback(token);
+  };
+
+  const handleRefresh = async () => {
+    if (!adminToken) {
+      return;
+    }
+
+    await loadFeedback(adminToken);
+  };
+
+  return (
+    <div className="min-h-screen w-screen font-(--open-sans)">
+      {!adminToken || !feedback ? (
+        <AdminTokenForm
+          onSubmitToken={handleTokenSubmit}
+          isLoading={isLoading}
+          errorMessage={errorMessage}
+        />
+      ) : (
+        <StatisticsDashboard
+          feedback={feedback}
+          isLoading={isLoading}
+          onRefresh={handleRefresh}
+        />
+      )}
+    </div>
+  );
+}
+
 function App() {
   return (
-    <>
-      <h1>Admin Panel</h1>
-    </>
+    <AdminTokenProvider>
+      <AdminDashboardApp />
+    </AdminTokenProvider>
   );
 }
 

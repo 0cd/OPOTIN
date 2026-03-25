@@ -4,8 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import AdminTokenForm from "./components/AdminTokenForm";
 import { AdminTokenProvider, useAdminToken } from "./context/AdminTokenContext";
 import StatisticsDashboard from "./components/StatisticsDashboard";
-import type { FeedbackResponse } from "./types";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import type { FeedbackResponse } from "./types";
 
 const EMPTY_COUNTS = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as const;
 function parseFeedbackResponse(raw: unknown): FeedbackResponse {
@@ -117,6 +118,8 @@ function AdminDashboardApp() {
       ) : (
         <StatisticsDashboard feedback={feedback} />
       )}
+
+      <Footer />
     </div>
   );
 }

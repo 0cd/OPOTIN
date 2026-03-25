@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { IoCopyOutline as CopyIcon } from "react-icons/io5";
-import type { JSX } from "react";
 import { formatMessageTimestamp } from "../utils/formatMessageTimestamp";
+import { formatMessageText } from "../utils/formatMessageText";
 
 type Message = {
   id?: string;
@@ -9,75 +9,6 @@ type Message = {
   text: string;
   timestamp: number;
 };
-
-// Minimal markdown-ish formatter used in admin so we don't need extra deps
-function formatMessageText(text: string): JSX.Element {
-  // Basic preprocessing similar to client
-  const pre = String(text)
-    .replace(/\s*\([^)]*\[(?:dot|at)\][^)]*\)/g, "")
-    .replace(/ \[at\] /g, "@")
-    .replace(/ ?\[dot\] ?/g, ".");
-
-  // Code block handling (```)
-  if (/```/.test(pre)) {
-    const parts = pre.split(/```/g);
-    const nodes: JSX.Element[] = [];
-    for (let i = 0; i < parts.length; i++) {
-      if (i % 2 === 0) {
-        // normal text -> paragraphs by double newline
-        parts[i].split(/\n\n+/).forEach((p, idx) => {
-          nodes.push(
-            <p key={`p-${i}-${idx}`} className="my-1">
-              {p.split(/\n/).map((line, li) => (
-                <span key={li}>
-                  {line}
-                  {li < p.split(/\n/).length - 1 ? <br /> : null}
-                </span>
-              ))}
-            </p>,
-          );
-        });
-      } else {
-        nodes.push(
-          <pre
-            key={`code-${i}`}
-            className="bg-gray-800 text-white p-2 rounded text-xs overflow-x-auto my-2 font-mono"
-          >
-            {parts[i]}
-          </pre>,
-        );
-      }
-    }
-
-    return <div>{nodes}</div>;
-  }
-
-  // URLs to anchors
-  const urlified = pre.split(/(https?:\/\/[^\s)]+)/g).map((chunk, idx) => {
-    if (/^https?:\/\//.test(chunk)) {
-      return (
-        <a
-          key={idx}
-          href={chunk}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-(--primary-light) underline"
-        >
-          {chunk}
-        </a>
-      );
-    }
-    // preserve line breaks
-    return chunk.split(/\n/).map((line, li) => (
-      <span key={`${idx}-${li}`}>
-        {line}
-        {li < chunk.split(/\n/).length - 1 ? <br /> : null}
-      </span>
-    ));
-  });
-
-  return (<div>{urlified}</div>) as unknown as JSX.Element;
-}
 
 export default function AdminChatMessage({ message }: { message: Message }) {
   const [copied, setCopied] = useState(false);
@@ -111,7 +42,7 @@ export default function AdminChatMessage({ message }: { message: Message }) {
           ) : null}
 
           <p className="text-xs text-gray-400">
-            {message.sender === "user" ? "You" : "Opotin"}
+            {message.sender === "user" ? "User" : "Opotin"}
           </p>
 
           {message.sender === "bot" ? (

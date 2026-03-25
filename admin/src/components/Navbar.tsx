@@ -8,6 +8,8 @@ type NavbarProps = {
   isLoading: boolean;
   onRefresh: () => Promise<void>;
   isLoggedIn: boolean;
+  tab: "overview" | "conversations";
+  onTabChange: (tab: "overview" | "conversations") => void;
 };
 
 const TAMKLogo = () => (
@@ -28,6 +30,8 @@ export default function Navbar({
   isLoading,
   onRefresh,
   isLoggedIn,
+  tab,
+  onTabChange,
 }: NavbarProps) {
   return (
     <header
@@ -67,8 +71,28 @@ export default function Navbar({
           <span className="font-semibold text-base sm:text-lg tracking-wide">
             Opotin Admin Dashboard
           </span>
+        </div>
+      </div>
 
-          {isLoggedIn && (
+      {/* Navigation bar */}
+      {isLoggedIn && (
+        <nav className="bg-white text-(--primary)">
+          <div className="max-w-323.75 mx-auto px-4 min-h-12 sm:h-14.75 flex items-center justify-between flex-wrap gap-y-1 py-2 sm:py-0">
+            <div className="flex gap-4 sm:gap-10 flex-wrap">
+              <p
+                onClick={() => onTabChange("overview")}
+                className={`text-sm sm:text-[16px] px-1 sm:px-1.25 py-2 sm:py-4.25 font-semibold cursor-pointer transition-colors ${tab === "overview" ? "border-b-[3px] border-primary text-primary" : "text-slate-700 hover:text-(--primary-light)"}`}
+              >
+                Overview
+              </p>
+              <p
+                onClick={() => onTabChange("conversations")}
+                className={`text-sm sm:text-[16px] px-1 sm:px-1.25 py-2 sm:py-4.25 font-semibold cursor-pointer transition-colors ${tab === "conversations" ? "border-b-[3px] border-primary text-primary" : "text-slate-700 hover:text-(--primary-light)"}`}
+              >
+                Conversations
+              </p>
+            </div>
+
             <button
               aria-label="Refresh data"
               onClick={onRefresh}
@@ -80,9 +104,9 @@ export default function Navbar({
               />
               <span className="text-sm">Refresh</span>
             </button>
-          )}
-        </div>
-      </div>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

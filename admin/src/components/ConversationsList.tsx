@@ -1,52 +1,15 @@
-import { useEffect, useState } from "react";
-import { useAdminToken } from "../context/AdminTokenContext";
+import { useState } from "react";
 import type { ConversationRow } from "../types";
 import ConversationCard from "./ConversationCard";
-import ConversationCardSkeleton from "./ConversationCardSkeleton";
 
-export default function ConversationsList() {
-  const { adminToken } = useAdminToken();
-
-  const [conversations, setConversations] = useState<ConversationRow[] | null>(
-    null,
-  );
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
+export default function ConversationsList({
+  conversations,
+}: {
+  conversations: ConversationRow[] | null;
+}) {
   const [sortBy, setSortBy] = useState<
     "date_desc" | "date_asc" | "rating_desc" | "rating_asc"
   >("date_desc");
-
-  useEffect(() => {
-    if (!adminToken) return;
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading(true);
-    setError(null);
-
-    fetch("/conversations", { headers: { "X-Admin-Token": adminToken } })
-      .then(async (res) => {
-        const payload = await res.json();
-
-        if (!res.ok) {
-          const msg =
-            typeof payload === "object" &&
-            payload !== null &&
-            "error" in payload
-              ? String((payload as { error?: unknown }).error ?? "")
-              : "Failed to load conversations";
-
-          throw new Error(msg);
-        }
-
-        return payload as ConversationRow[];
-      })
-      .then(setConversations)
-      .catch((err: unknown) =>
-        setError(err instanceof Error ? err.message : String(err)),
-      )
-      .finally(() => setLoading(false));
-  }, [adminToken]);
 
   const rated =
     conversations?.filter(
@@ -129,19 +92,7 @@ export default function ConversationsList() {
         </div>
       </div>
 
-      {!adminToken ? (
-        <p className="text-sm text-slate-500">
-          Please log in with an admin token to view conversations.
-        </p>
-      ) : loading ? (
-        <div className="flex flex-col gap-3">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <ConversationCardSkeleton key={i} />
-          ))}
-        </div>
-      ) : error ? (
-        <p className="text-sm text-red-500">Error: {error}</p>
-      ) : rated.length === 0 ? (
+      {rated.length === 0 ? (
         <p className="text-sm text-slate-500">No rated conversations yet</p>
       ) : (
         <div className="flex flex-col gap-3">

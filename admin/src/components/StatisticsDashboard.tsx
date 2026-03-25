@@ -2,7 +2,6 @@ import type { FeedbackResponse, RatingItem, RatingCounts } from "../types";
 import RatingBars from "./RatingBars";
 import RatingDonut from "./RatingDonut";
 import StatsSummaryCards from "./StatsSummaryCards";
-import ConversationsList from "./ConversationsList";
 
 type StatisticsDashboardProps = {
   feedback: FeedbackResponse;
@@ -55,8 +54,6 @@ export default function StatisticsDashboard({
           <RatingDonut ratings={ratings} />
         </div>
       </main>
-
-      <ConversationsList />
     </div>
   );
 }

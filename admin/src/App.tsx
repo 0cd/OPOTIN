@@ -6,7 +6,8 @@ import { AdminTokenProvider, useAdminToken } from "./context/AdminTokenContext";
 import StatisticsDashboard from "./components/StatisticsDashboard";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import type { FeedbackResponse } from "./types";
+import type { FeedbackResponse, ConversationRow } from "./types";
+import ConversationsList from "./components/ConversationsList";
 
 const EMPTY_COUNTS = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as const;
 function parseFeedbackResponse(raw: unknown): FeedbackResponse {
@@ -33,42 +34,62 @@ function parseFeedbackResponse(raw: unknown): FeedbackResponse {
 function AdminDashboardApp() {
   const { adminToken, setAdminToken } = useAdminToken();
   const [feedback, setFeedback] = useState<FeedbackResponse | null>(null);
+  const [conversations, setConversations] = useState<ConversationRow[] | null>(
+    null,
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [tab, setTab] = useState<"overview" | "conversations">("overview");
 
   const loadFeedback = useCallback(async (token: string) => {
     setIsLoading(true);
     setErrorMessage(null);
 
     try {
-      const response = await fetch("http://localhost:3000/feedback", {
-        method: "GET",
-        headers: {
-          "X-Admin-Token": token,
-        },
-      });
+      const [feedbackResponse, conversationsResponse] = await Promise.all([
+        fetch("http://localhost:3000/feedback", {
+          headers: { "X-Admin-Token": token },
+        }),
+        fetch("/conversations", {
+          headers: { "X-Admin-Token": token },
+        }),
+      ]);
 
-      const payload = (await response.json()) as unknown;
+      const feedbackPayload = (await feedbackResponse.json()) as unknown;
+      const conversationsPayload =
+        (await conversationsResponse.json()) as unknown;
 
-      if (!response.ok) {
+      if (!feedbackResponse.ok) {
         const message =
-          typeof payload === "object" &&
-          payload !== null &&
-          "error" in payload &&
-          typeof payload.error === "string"
-            ? payload.error
+          typeof feedbackPayload === "object" &&
+          feedbackPayload !== null &&
+          "error" in feedbackPayload &&
+          typeof feedbackPayload.error === "string"
+            ? feedbackPayload.error
             : "Failed to load feedback statistics";
-
         throw new Error(message);
       }
 
-      setFeedback(parseFeedbackResponse(payload));
+      if (!conversationsResponse.ok) {
+        const message =
+          typeof conversationsPayload === "object" &&
+          conversationsPayload !== null &&
+          "error" in conversationsPayload &&
+          typeof conversationsPayload.error === "string"
+            ? conversationsPayload.error
+            : "Failed to load conversations";
+        throw new Error(message);
+      }
+
+      setFeedback(parseFeedbackResponse(feedbackPayload));
+      setConversations(conversationsPayload as ConversationRow[]);
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
           : "Failed to load feedback statistics";
       setFeedback(null);
+      setConversations(null);
       setErrorMessage(message);
       throw new Error(message);
     } finally {
@@ -107,6 +128,8 @@ function AdminDashboardApp() {
         isLoading={isLoading}
         onRefresh={handleRefresh}
         isLoggedIn={!!adminToken && !!feedback}
+        tab={tab}
+        onTabChange={setTab}
       />
 
       {!adminToken || !feedback ? (
@@ -116,7 +139,15 @@ function AdminDashboardApp() {
           errorMessage={errorMessage}
         />
       ) : (
-        <StatisticsDashboard feedback={feedback} />
+        <>
+          {tab === "overview" ? (
+            <StatisticsDashboard feedback={feedback} />
+          ) : null}
+
+          {tab === "conversations" ? (
+            <ConversationsList conversations={conversations} />
+          ) : null}
+        </>
       )}
 
       <Footer />

@@ -1,5 +1,5 @@
 import {
-  IoGlobe as Globe,
+  IoPersonOutline as User,
   IoArrowForward as ArrowRight,
 } from "react-icons/io5";
 import { TbRefresh as Refresh } from "react-icons/tb";
@@ -41,13 +41,6 @@ export default function Navbar({
         {/* Top nav links — icons always visible, text hidden on small screens */}
         <nav className="flex items-center gap-3 sm:gap-5 text-sm shrink-0">
           <a
-            href="#"
-            className="flex items-center gap-1 hover:text-(--primary-muted) transition-colors font-medium"
-          >
-            <Globe className="w-4.5 h-4.5 shrink-0" />
-            <span className="hidden md:inline">Suomeksi</span>
-          </a>
-          <a
             target="_blank"
             rel="noopener noreferrer"
             href="https://opotin.ddnsking.com"
@@ -56,6 +49,15 @@ export default function Navbar({
             <ArrowRight className="w-4.5 h-4.5 shrink-0" />
             <span className="hidden lg:inline">Opotin Chatbot</span>
           </a>
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://opiskelijanopas.tuni.fi/en/tamk"
+            className="flex items-center gap-1 hover:text-(--primary-muted) transition-colors font-medium"
+          >
+            <User className="w-4.5 h-4.5 shrink-0" />
+            <span className="hidden md:inline">TAMK Student's Guide</span>
+          </a>
         </nav>
       </div>
 
@@ -63,7 +65,7 @@ export default function Navbar({
       <div className="bg-(--primary-dark) text-white">
         <div className="flex items-center justify-between max-w-323.75 mx-auto px-4 py-3 h-12 sm:h-14.75">
           <span className="font-semibold text-base sm:text-lg tracking-wide">
-            Opotin Feedback Dashboard
+            Opotin Admin Dashboard
           </span>
 
           {isLoggedIn && (

@@ -33,9 +33,10 @@ export default function AdminChatMessage({ message }: { message: Message }) {
         <div className="flex flex-row w-full gap-2 items-center justify-between px-1">
           {message.sender === "user" ? (
             <button
+              aria-label="Copy message"
               title={copied ? "Copied!" : "Copy message"}
               onClick={handleCopy}
-              className="text-gray-400 hover:text-gray-800 opacity-0 group-hover:opacity-100 transition-all duration-200"
+              className="cursor-pointer text-gray-400 hover:text-gray-800 opacity-0 group-hover:opacity-100 transition-all duration-200"
             >
               <CopyIcon className="w-3.5 h-3.5" />
             </button>

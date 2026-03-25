@@ -56,7 +56,10 @@ export default function ConversationCard({ conv }: { conv: ConversationRow }) {
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const ratingColor = getChartColor(conv.rating as RatingItem["rating"]);
-  const formattedDate = moment(conv.created_at).format("DD MMMM YYYY, HH:mm");
+  const formattedDate = moment
+    .utc(conv.created_at)
+    .local()
+    .format("DD MMMM YYYY, HH:mm");
 
   async function loadMessages() {
     if (msgState.status === "loading" || msgState.status === "loaded") return;
@@ -138,10 +141,13 @@ export default function ConversationCard({ conv }: { conv: ConversationRow }) {
       {/* Expandable body */}
       <div
         ref={bodyRef}
-        className="overflow-hidden transition-all duration-300 ease-in-out"
-        style={{ maxHeight: open ? "9999px" : "0px" }}
+        className="chatbot-scrollbaroverflow-hidden transition-all duration-300 ease-in-out border-t border-(--primary)/10"
+        style={{
+          maxHeight: open ? "500px" : "0px",
+          overflowY: open ? "auto" : "hidden",
+        }}
       >
-        <div className="border-t border-(--primary)/10 px-5 py-4">
+        <div className="px-5 py-4 max-w-120 mx-auto">
           {msgState.status === "idle" || msgState.status === "loading" ? (
             <MessagesSkeleton />
           ) : msgState.status === "error" ? (

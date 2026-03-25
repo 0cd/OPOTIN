@@ -27,3 +27,37 @@ body {
   background-color: var(--primary-light);
   color: white;
 }
+
+/* Custom scrollbar for message list */
+.chatbot-scrollbar::-webkit-scrollbar,
+textarea::-webkit-scrollbar {
+  width: 10px;
+}
+
+.chatbot-scrollbar::-webkit-scrollbar-track,
+textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chatbot-scrollbar::-webkit-scrollbar-thumb,
+textarea::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.33);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  cursor: "default";
+}
+
+.chatbot-scrollbar::-webkit-scrollbar-thumb:hover,
+textarea::-webkit-scrollbar-thumb:hover {
+  background-color: var(--primary);
+}
+
+/* Nested unordered lists */
+ul ul {
+  list-style-type: circle;
+}
+
+ul ul ul {
+  list-style-type: square;
+}

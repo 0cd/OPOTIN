@@ -56,7 +56,6 @@ export default function StatisticsDashboard({
         </div>
       </main>
 
-      {/* Conversations list (rated conversations with messages) */}
       <ConversationsList />
     </div>
   );

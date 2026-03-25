@@ -320,7 +320,8 @@ export default function RatingDonut({ ratings }: RatingDonutProps) {
                   <span className="font-semibold">{tooltip.label}</span>
                 </div>
                 <div className="text-slate-400 pl-3.5">
-                  {tooltip.count} conversations · {tooltip.percentage}%
+                  {tooltip.count} conversation{tooltip.count !== 1 ? "s" : ""} ·{" "}
+                  {tooltip.percentage}%
                 </div>
               </div>
             </div>

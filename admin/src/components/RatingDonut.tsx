@@ -21,7 +21,7 @@ const STROKE = 28;
 const R = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * R;
 const CENTER = SIZE / 2;
-const GAP_DEGREES = 2.5;
+const GAP_DEGREES = 0;
 
 function polarToCartesian(cx: number, cy: number, r: number, deg: number) {
   const rad = ((deg - 90) * Math.PI) / 180;
@@ -173,7 +173,6 @@ export default function RatingDonut({ ratings }: RatingDonutProps) {
                   d="M2 6l3 3 5-5"
                   stroke="currentColor"
                   strokeWidth="2"
-                  strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
@@ -229,7 +228,6 @@ export default function RatingDonut({ ratings }: RatingDonutProps) {
                       fill="none"
                       stroke={seg.color}
                       strokeWidth={STROKE + 10}
-                      strokeLinecap="round"
                       opacity={isHovered ? 0.2 : 0}
                       style={{ transition: "opacity 0.2s ease" }}
                       pointerEvents="none"
@@ -240,7 +238,6 @@ export default function RatingDonut({ ratings }: RatingDonutProps) {
                       fill="none"
                       stroke={seg.color}
                       strokeWidth={isHovered ? STROKE + 4 : STROKE}
-                      strokeLinecap="round"
                       style={{
                         transition:
                           "stroke-width 0.2s cubic-bezier(.34,1.56,.64,1), filter 0.2s ease",
@@ -341,7 +338,7 @@ export default function RatingDonut({ ratings }: RatingDonutProps) {
             return (
               <li key={item.rating ?? "unrated"}>
                 <div
-                  className={`flex items-center justify-between text-sm px-3 py-2 rounded-lg transition-all duration-150 cursor-default
+                  className={`flex items-center justify-between text-sm px-3 py-2 rounded transition-all duration-150 cursor-default
                     ${isHovered ? "bg-slate-50 shadow-sm" : "hover:bg-slate-50/60"}
                     ${!hasData ? "opacity-40" : ""}`}
                   onMouseEnter={() => hasData && setHoveredRating(item.rating)}

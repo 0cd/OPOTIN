@@ -5,8 +5,8 @@ import StatsSummaryCards from "./StatsSummaryCards";
 import {
   IoGlobe as Globe,
   IoArrowForward as ArrowRight,
-  IoRefresh as Refresh,
 } from "react-icons/io5";
+import { TbRefresh as Refresh } from "react-icons/tb";
 
 type StatisticsDashboardProps = {
   feedback: FeedbackResponse;
@@ -31,7 +31,7 @@ function toRatingItems(counts: RatingCounts): RatingItem[] {
 
     return {
       rating: rating as RatingItem["rating"],
-      label: rating === 0 ? "No feedback given" : `${rating}/5`,
+      label: rating === 0 ? "No feedback given" : `${rating}`,
       count,
       percentage,
     };
@@ -63,10 +63,10 @@ export default function StatisticsDashboard({
   const totalConversations = ratedTotal + unratedTotal;
 
   return (
-    <div className="w-screen min-h-screen">
+    <div className="w-full min-h-screen">
       {/* Top Header Bar */}
       <header
-        className="bg-(--primary) text-white"
+        className="bg-(--primary) text-white max-w-full"
         style={{ boxShadow: "0px 5px 20px -4px rgba(110, 93, 147, 0.1)" }}
       >
         {/* Logo and Navigation */}
@@ -83,7 +83,9 @@ export default function StatisticsDashboard({
               <span className="hidden md:inline">Suomeksi</span>
             </a>
             <a
-              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://opotin.ddnsking.com"
               className="flex items-center gap-1 hover:text-(--primary-muted) transition-colors font-medium"
             >
               <ArrowRight className="w-4.5 h-4.5 shrink-0" />
@@ -102,9 +104,11 @@ export default function StatisticsDashboard({
             <button
               onClick={onRefresh}
               disabled={isLoading}
-              className="flex items-center gap-1 bg-(--primary-muted) hover:bg-(--primary-muted-hover) text-white px-3 py-1 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center px-4 py-1.5 gap-1 bg-(--primary) cursor-pointer hover:bg-(--primary-light) text-white rounded transition-colors disabled:opacity-50 disabled:pointer-events-none"
             >
-              <Refresh className="w-4.5 h-4.5 animate-spin" />
+              <Refresh
+                className={`w-4.5 h-4.5 ${isLoading ? "animate-spin" : ""}`}
+              />
               <span className="text-sm">Refresh</span>
             </button>
           </div>
@@ -121,10 +125,7 @@ export default function StatisticsDashboard({
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <RatingBars ratings={ratings} />
-          <RatingDonut
-            ratings={ratings}
-            totalConversations={totalConversations}
-          />
+          <RatingDonut ratings={ratings} />
         </div>
       </main>
     </div>

@@ -88,7 +88,7 @@ function AdminDashboardApp() {
   };
 
   return (
-    <div className="min-h-screen w-screen font-(--open-sans)">
+    <div className="min-h-screen w-full font-(--open-sans)">
       {!adminToken || !feedback ? (
         <AdminTokenForm
           onSubmitToken={handleTokenSubmit}

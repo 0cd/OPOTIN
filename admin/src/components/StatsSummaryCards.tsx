@@ -28,7 +28,11 @@ export default function StatsSummaryCards({
       value: String(ratedTotal),
       hint: "Ratings 1-5",
     },
-    { title: "No rating given", value: String(unratedTotal), hint: "Rating 0" },
+    {
+      title: "No feedback given",
+      value: String(unratedTotal),
+      hint: "Rating 0",
+    },
     {
       title: "Total conversations",
       value: String(totalConversations),
@@ -41,7 +45,7 @@ export default function StatsSummaryCards({
       {cards.map((card) => (
         <article
           key={card.title}
-          className="rounded-2xl p-5 bg-white border border-(--primary)/10 shadow-xl"
+          className="p-5 bg-white border border-(--primary)/10 shadow-xl"
         >
           <p className="text-sm font-semibold text-slate-600">{card.title}</p>
           <p className="text-3xl font-bold text-(--primary) mt-2">

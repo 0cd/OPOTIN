@@ -106,7 +106,7 @@ function AdminDashboardApp() {
       <Navbar
         isLoading={isLoading}
         onRefresh={handleRefresh}
-        isLoggedIn={!!adminToken}
+        isLoggedIn={!!adminToken && !!feedback}
       />
 
       {!adminToken || !feedback ? (

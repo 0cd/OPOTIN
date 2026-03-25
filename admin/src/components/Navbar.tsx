@@ -2,7 +2,7 @@ import {
   IoPersonOutline as User,
   IoArrowForward as ArrowRight,
 } from "react-icons/io5";
-import { TbRefresh as Refresh } from "react-icons/tb";
+import { LuRefreshCw as Refresh } from "react-icons/lu";
 
 type NavbarProps = {
   isLoading: boolean;
@@ -76,7 +76,7 @@ export default function Navbar({
               className="flex items-center px-4 py-1.5 gap-1 bg-(--primary) cursor-pointer hover:bg-(--primary-light) text-white rounded transition-colors disabled:opacity-50 disabled:pointer-events-none"
             >
               <Refresh
-                className={`w-4.5 h-4.5 ${isLoading ? "animate-spin" : ""}`}
+                className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`}
               />
               <span className="text-sm">Refresh</span>
             </button>

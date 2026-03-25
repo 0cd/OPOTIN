@@ -1,5 +1,6 @@
 import { useState, type SyntheticEvent } from "react";
 import { IoIosLogIn as LoginIcon } from "react-icons/io";
+import { LuRefreshCw as RefreshIcon } from "react-icons/lu";
 import {
   MdVisibility as ShownIcon,
   MdVisibilityOff as HiddenIcon,
@@ -50,7 +51,7 @@ export default function AdminTokenForm({
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="space-y-1">
             <label
               htmlFor="admin-token"
@@ -96,9 +97,13 @@ export default function AdminTokenForm({
             aria-label="Submit admin token"
             type="submit"
             disabled={isLoading || tokenInput.trim().length === 0}
-            className="w-full sm:w-auto ml-auto px-6 py-3 rounded cursor-pointer bg-(--primary) text-white flex gap-3 font-semibold hover:bg-(--primary-dark) disabled:opacity-50 disabled:pointer-events-none transition-colors"
+            className="w-full sm:w-auto ml-auto px-6 py-3 rounded cursor-pointer bg-(--primary) text-white flex gap-3 font-semibold hover:bg-(--primary-light) disabled:opacity-50 disabled:pointer-events-none transition-colors"
           >
-            {isLoading ? null : <LoginIcon size={24} />}
+            {isLoading ? (
+              <RefreshIcon size={20} className="animate-spin" />
+            ) : (
+              <LoginIcon size={24} />
+            )}
             {isLoading ? "Loading statistics..." : "Enter Dashboard"}
           </button>
         </form>

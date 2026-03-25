@@ -30,7 +30,7 @@ export default function AdminTokenForm({
   };
 
   return (
-    <div className="w-screen h-screen overflow-hidden flex items-center justify-center p-4">
+    <div className="w-full overflow-hidden flex items-center justify-center px-4 py-[15vh]">
       <section className="w-full max-w-xl bg-white shadow-xl border border-(--primary)/10 p-6 sm:p-8">
         <div className="mb-6">
           <div className="flex gap-2 items-center">
@@ -70,6 +70,9 @@ export default function AdminTokenForm({
                 autoComplete="off"
               />
               <button
+                aria-label={
+                  isPasswordVisible ? "Hide password" : "Show Password"
+                }
                 type="button"
                 onClick={() => setIsPasswordVisible((visible) => !visible)}
                 className="absolute cursor-pointer inset-y-0 right-0 p-3 flex items-center text-slate-500 hover:text-(--primary-light) focus:outline-none"
@@ -90,6 +93,7 @@ export default function AdminTokenForm({
           ) : null}
 
           <button
+            aria-label="Submit admin token"
             type="submit"
             disabled={isLoading || tokenInput.trim().length === 0}
             className="w-full sm:w-auto ml-auto px-6 py-3 rounded cursor-pointer bg-(--primary) text-white flex gap-3 font-semibold hover:bg-(--primary-dark) disabled:opacity-50 disabled:pointer-events-none transition-colors"

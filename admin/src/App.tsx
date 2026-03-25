@@ -5,6 +5,7 @@ import AdminTokenForm from "./components/AdminTokenForm";
 import { AdminTokenProvider, useAdminToken } from "./context/AdminTokenContext";
 import StatisticsDashboard from "./components/StatisticsDashboard";
 import type { FeedbackResponse } from "./types";
+import Navbar from "./components/Navbar";
 
 const EMPTY_COUNTS = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as const;
 function parseFeedbackResponse(raw: unknown): FeedbackResponse {
@@ -101,6 +102,12 @@ function AdminDashboardApp() {
 
   return (
     <div className="min-h-screen w-full font-(--open-sans)">
+      <Navbar
+        isLoading={isLoading}
+        onRefresh={handleRefresh}
+        isLoggedIn={!!adminToken}
+      />
+
       {!adminToken || !feedback ? (
         <AdminTokenForm
           onSubmitToken={handleTokenSubmit}
@@ -108,11 +115,7 @@ function AdminDashboardApp() {
           errorMessage={errorMessage}
         />
       ) : (
-        <StatisticsDashboard
-          feedback={feedback}
-          isLoading={isLoading}
-          onRefresh={handleRefresh}
-        />
+        <StatisticsDashboard feedback={feedback} />
       )}
     </div>
   );

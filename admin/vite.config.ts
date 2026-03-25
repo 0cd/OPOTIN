@@ -8,6 +8,8 @@ export default defineConfig({
   server: {
     proxy: {
       "/feedback": "http://localhost:3000",
+      "/conversations": "http://localhost:3000",
+      "/conversation": "http://localhost:3000",
     },
   },
 });

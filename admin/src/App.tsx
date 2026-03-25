@@ -1,6 +1,6 @@
 import "./global.css";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AdminTokenForm from "./components/AdminTokenForm";
 import { AdminTokenProvider, useAdminToken } from "./context/AdminTokenContext";
 import StatisticsDashboard from "./components/StatisticsDashboard";
@@ -34,7 +34,7 @@ function AdminDashboardApp() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const loadFeedback = async (token: string) => {
+  const loadFeedback = useCallback(async (token: string) => {
     setIsLoading(true);
     setErrorMessage(null);
 
@@ -72,12 +72,24 @@ function AdminDashboardApp() {
     } finally {
       setIsLoading(false);
     }
+  }, []);
+
+  // When the user submits a token, try loading feedback first. Only persist the
+  // token if the request succeeds to avoid storing invalid tokens.
+  const handleTokenSubmit = async (token: string) => {
+    await loadFeedback(token);
+    setAdminToken(token);
   };
 
-  const handleTokenSubmit = async (token: string) => {
-    setAdminToken(token);
-    await loadFeedback(token);
-  };
+  // If a token is already present (from sessionStorage) try to load feedback
+  // automatically on mount / token change. Only attempt when we don't already
+  // have feedback to avoid unnecessary reloads.
+  useEffect(() => {
+    if (!adminToken || feedback) return;
+
+    // fire-and-forget; errors will set errorMessage inside loadFeedback
+    void loadFeedback(adminToken);
+  }, [adminToken, feedback, loadFeedback]);
 
   const handleRefresh = async () => {
     if (!adminToken) {

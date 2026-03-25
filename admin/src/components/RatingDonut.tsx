@@ -272,7 +272,7 @@ export default function RatingDonut({ ratings }: RatingDonutProps) {
             />
             <text
               x={CENTER}
-              y={CENTER - 8}
+              y={CENTER - 10}
               textAnchor="middle"
               className="fill-slate-400"
               style={{ fontSize: 10, letterSpacing: "0.08em" }}
@@ -281,7 +281,7 @@ export default function RatingDonut({ ratings }: RatingDonutProps) {
             </text>
             <text
               x={CENTER}
-              y={CENTER + 14}
+              y={CENTER + 16}
               textAnchor="middle"
               style={{
                 fontSize: 26,

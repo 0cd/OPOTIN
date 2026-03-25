@@ -1,5 +1,9 @@
 import { useState, type SyntheticEvent } from "react";
 import { IoIosLogIn as LoginIcon } from "react-icons/io";
+import {
+  MdVisibility as ShownIcon,
+  MdVisibilityOff as HiddenIcon,
+} from "react-icons/md";
 
 type AdminTokenFormProps = {
   onSubmitToken: (token: string) => Promise<void>;
@@ -13,6 +17,7 @@ export default function AdminTokenForm({
   errorMessage,
 }: AdminTokenFormProps) {
   const [tokenInput, setTokenInput] = useState("");
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -54,15 +59,28 @@ export default function AdminTokenForm({
               Admin password
             </label>
 
-            <input
-              id="admin-token"
-              type="password"
-              value={tokenInput}
-              onChange={(event) => setTokenInput(event.target.value)}
-              placeholder="Enter your admin password"
-              className="w-full px-4 py-3 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-(--primary-light) focus:border-(--primary)"
-              autoComplete="off"
-            />
+            <div className="relative">
+              <input
+                id="admin-token"
+                type={isPasswordVisible ? "text" : "password"}
+                value={tokenInput}
+                onChange={(event) => setTokenInput(event.target.value)}
+                placeholder="Enter your admin password"
+                className="w-full px-4 py-3 rounded border border-slate-300 focus:outline-none focus:ring-2 focus:ring-(--primary-light) focus:border-(--primary)"
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                onClick={() => setIsPasswordVisible((visible) => !visible)}
+                className="absolute cursor-pointer inset-y-0 right-0 p-3 flex items-center text-slate-500 hover:text-(--primary-light) focus:outline-none"
+              >
+                {isPasswordVisible ? (
+                  <ShownIcon size={24} />
+                ) : (
+                  <HiddenIcon size={24} />
+                )}
+              </button>
+            </div>
           </div>
 
           {errorMessage ? (

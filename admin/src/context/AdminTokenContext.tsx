@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useState,
@@ -21,15 +22,40 @@ type AdminTokenProviderProps = {
 };
 
 export function AdminTokenProvider({ children }: AdminTokenProviderProps) {
-  const [adminToken, setAdminToken] = useState("");
+  const STORAGE_KEY = "opotin_admin_token";
+
+  const [adminToken, setAdminTokenState] = useState<string>(() => {
+    try {
+      return sessionStorage.getItem(STORAGE_KEY) ?? "";
+    } catch {
+      // sessionStorage may be unavailable in some environments
+      return "";
+    }
+  });
+
+  const setAdminToken = useCallback((token: string) => {
+    try {
+      if (token) {
+        sessionStorage.setItem(STORAGE_KEY, token);
+      } else {
+        sessionStorage.removeItem(STORAGE_KEY);
+      }
+    } catch (error) {
+      console.error("Error occurred while setting admin token:", error);
+    }
+
+    setAdminTokenState(token);
+  }, []);
+
+  const clearAdminToken = useCallback(() => setAdminToken(""), [setAdminToken]);
 
   const value = useMemo(
     () => ({
       adminToken,
       setAdminToken,
-      clearAdminToken: () => setAdminToken(""),
+      clearAdminToken,
     }),
-    [adminToken],
+    [adminToken, setAdminToken, clearAdminToken],
   );
 
   return (

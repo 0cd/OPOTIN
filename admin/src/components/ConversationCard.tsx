@@ -9,6 +9,47 @@ import type {
 } from "../types";
 import moment from "moment";
 
+// Fixed alternating pattern so widths don't re-randomize on re-render
+const SKELETON_PATTERN: Array<{ align: "left" | "right"; width: number }> = [
+  { align: "right", width: 260 },
+  { align: "left", width: 180 },
+  { align: "right", width: 320 },
+  { align: "left", width: 140 },
+  { align: "right", width: 280 },
+];
+
+function MessagesSkeleton() {
+  return (
+    <div className="flex flex-col gap-4 py-1">
+      {SKELETON_PATTERN.map((item, i) => (
+        <div
+          key={i}
+          className={`flex ${item.align === "right" ? "justify-end" : "justify-start"}`}
+        >
+          <div
+            className={`flex flex-col gap-1.5 ${item.align === "right" ? "items-end" : "items-start"}`}
+          >
+            {/* Sender label */}
+            <div className="w-8 h-2 rounded-full bg-slate-200 animate-pulse" />
+            {/* Bubble */}
+            <div
+              className="h-9 rounded-lg animate-pulse"
+              style={{
+                width: item.width,
+                background:
+                  item.align === "right"
+                    ? "color-mix(in srgb, var(--primary) 20%, transparent)"
+                    : "#f1f5f9",
+                animationDelay: `${i * 80}ms`,
+              }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ConversationCard({ conv }: { conv: ConversationRow }) {
   const [open, setOpen] = useState(false);
   const [msgState, setMsgState] = useState<MessageState>({ status: "idle" });
@@ -102,29 +143,7 @@ export default function ConversationCard({ conv }: { conv: ConversationRow }) {
       >
         <div className="border-t border-(--primary)/10 px-5 py-4">
           {msgState.status === "idle" || msgState.status === "loading" ? (
-            <div className="flex items-center gap-2 py-2 text-sm text-slate-500">
-              <svg
-                className="w-4 h-4 animate-spin text-(--primary)"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeOpacity="0.25"
-                />
-                <path
-                  d="M12 2a10 10 0 0 1 10 10"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-              </svg>
-              Loading messages…
-            </div>
+            <MessagesSkeleton />
           ) : msgState.status === "error" ? (
             <p className="text-sm text-red-500 py-2">{msgState.message}</p>
           ) : msgState.activities.length === 0 ? (

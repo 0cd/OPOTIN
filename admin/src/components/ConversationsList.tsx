@@ -2,23 +2,7 @@ import { useEffect, useState } from "react";
 import { useAdminToken } from "../context/AdminTokenContext";
 import type { ConversationRow } from "../types";
 import ConversationCard from "./ConversationCard";
-
-function SkeletonCard() {
-  return (
-    <div className="bg-white border border-(--primary)/10 shadow-xl overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-4">
-        <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-full bg-slate-200 animate-pulse shrink-0" />
-          <div className="flex flex-col gap-2">
-            <div className="w-36 h-3.5 rounded-full bg-slate-200 animate-pulse" />
-            <div className="w-56 h-2.5 rounded-full bg-slate-100 animate-pulse" />
-          </div>
-        </div>
-        <div className="w-4 h-4 rounded-full bg-slate-200 animate-pulse" />
-      </div>
-    </div>
-  );
-}
+import ConversationCardSkeleton from "./ConversationCardSkeleton";
 
 export default function ConversationsList() {
   const { adminToken } = useAdminToken();
@@ -123,10 +107,10 @@ export default function ConversationsList() {
                focus:border-(--primary)/40 focus:ring-2 focus:ring-(--primary)/10
                transition-all duration-150"
             >
-              <option value="date_desc">Newest first</option>
-              <option value="date_asc">Oldest first</option>
-              <option value="rating_desc">Highest rating</option>
-              <option value="rating_asc">Lowest rating</option>
+              <option value="date_desc">Date (Newest first)</option>
+              <option value="date_asc">Date (Oldest first)</option>
+              <option value="rating_desc">Rating (Highest first)</option>
+              <option value="rating_asc">Rating (Lowest first)</option>
             </select>
 
             {/* Chevron */}
@@ -152,7 +136,7 @@ export default function ConversationsList() {
       ) : loading ? (
         <div className="flex flex-col gap-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <SkeletonCard key={i} />
+            <ConversationCardSkeleton key={i} />
           ))}
         </div>
       ) : error ? (

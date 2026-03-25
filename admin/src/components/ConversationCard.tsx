@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import AdminChatMessage from "./AdminChatMessage";
+import AdminChatMessage from "./ChatMessage";
 import { getChartColor } from "../utils/getChartColor";
 import type {
   Activity,
@@ -8,47 +8,7 @@ import type {
   MessageState,
 } from "../types";
 import moment from "moment";
-
-// Fixed alternating pattern so widths don't re-randomize on re-render
-const SKELETON_PATTERN: Array<{ align: "left" | "right"; width: number }> = [
-  { align: "right", width: 260 },
-  { align: "left", width: 180 },
-  { align: "right", width: 320 },
-  { align: "left", width: 140 },
-  { align: "right", width: 280 },
-];
-
-function MessagesSkeleton() {
-  return (
-    <div className="flex flex-col gap-4 py-1">
-      {SKELETON_PATTERN.map((item, i) => (
-        <div
-          key={i}
-          className={`flex ${item.align === "right" ? "justify-end" : "justify-start"}`}
-        >
-          <div
-            className={`flex flex-col gap-1.5 ${item.align === "right" ? "items-end" : "items-start"}`}
-          >
-            {/* Sender label */}
-            <div className="w-8 h-2 rounded-full bg-slate-200 animate-pulse" />
-            {/* Bubble */}
-            <div
-              className="h-9 rounded-lg animate-pulse"
-              style={{
-                width: item.width,
-                background:
-                  item.align === "right"
-                    ? "color-mix(in srgb, var(--primary) 20%, transparent)"
-                    : "#f1f5f9",
-                animationDelay: `${i * 80}ms`,
-              }}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+import ChatMessagesSkeleton from "./ChatMessagesSkeleton";
 
 export default function ConversationCard({ conv }: { conv: ConversationRow }) {
   const [open, setOpen] = useState(false);
@@ -141,7 +101,7 @@ export default function ConversationCard({ conv }: { conv: ConversationRow }) {
       {/* Expandable body */}
       <div
         ref={bodyRef}
-        className="chatbot-scrollbaroverflow-hidden transition-all duration-300 ease-in-out border-t border-(--primary)/10"
+        className="chatbot-scrollbar overflow-hidden transition-all duration-300 ease-in-out border-t border-(--primary)/10"
         style={{
           maxHeight: open ? "500px" : "0px",
           overflowY: open ? "auto" : "hidden",
@@ -149,7 +109,7 @@ export default function ConversationCard({ conv }: { conv: ConversationRow }) {
       >
         <div className="px-5 py-4 max-w-120 mx-auto">
           {msgState.status === "idle" || msgState.status === "loading" ? (
-            <MessagesSkeleton />
+            <ChatMessagesSkeleton />
           ) : msgState.status === "error" ? (
             <p className="text-sm text-red-500 py-2">{msgState.message}</p>
           ) : msgState.activities.length === 0 ? (

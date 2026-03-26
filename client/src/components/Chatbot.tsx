@@ -169,7 +169,7 @@ export default function Chatbot(): JSX.Element {
     }
 
     try {
-      const response = await fetch(`http://localhost:3000/conversation`, {
+      const response = await fetch(`/conversation`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -352,7 +352,7 @@ export default function Chatbot(): JSX.Element {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/conversation/${conversationRef.current!.conversationId}`,
+        `/conversation/${conversationRef.current!.conversationId}`,
         {
           method: "POST",
           headers: {

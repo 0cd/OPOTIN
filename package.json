@@ -3,10 +3,13 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "dev": "concurrently --names \"CLIENT,SERVER\" --prefix \"[{name}]\" --prefix-colors \"cyan.bold,magenta.bold\" \"npm --prefix client run dev\" \"npm --prefix server start\"",
-    "install-all": "concurrently --names \"CLIENT,SERVER\" --prefix \"[{name}]\" --prefix-colors \"cyan.bold,magenta.bold\" \"npm --prefix client install\" \"npm --prefix server install\""
+    "dev": "concurrently --names \"CLIENT,SERVER,ADMIN\" --prefix \"[{name}]\" --prefix-colors \"cyan.bold,magenta.bold,white.bold\" \"npm --prefix client run dev\" \"npm --prefix server start\" \"npm --prefix admin run dev\"",
+    "install-all": "concurrently --names \"CLIENT,SERVER,ADMIN\" --prefix \"[{name}]\" --prefix-colors \"cyan.bold,magenta.bold,white.bold\" \"npm --prefix client install\" \"npm --prefix server install\" \"npm --prefix admin install\""
   },
   "devDependencies": {
     "concurrently": "^8.0.0"
+  },
+  "dependencies": {
+    "react-icons": "^5.6.0"
   }
 }

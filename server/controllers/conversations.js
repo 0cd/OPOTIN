@@ -3,7 +3,6 @@ const {
   fetchAllConversations,
   updateConversationRating,
   calculateAverageRating,
-  getActivitiesByConversationId,
 } = require('../services/conversations')
 
 function getConversationByIdController(req, res) {
@@ -52,23 +51,9 @@ function calculateAverageRatingController(_, res) {
   }
 }
 
-function getActivitiesByConversationIdController(req, res) {
-  try {
-    const { conversationId } = req.params
-    const activities = getActivitiesByConversationId(conversationId)
-    if (activities === null) {
-      return res.status(404).json({ error: 'Conversation not found' })
-    }
-    return res.status(200).json({ activities })
-  } catch (error) {
-    return res.status(400).json({ error: error.message })
-  }
-}
-
 module.exports = {
   getConversationByIdController,
   getAllConversationsController,
   updateConversationRatingController,
   calculateAverageRatingController,
-  getActivitiesByConversationIdController,
 }

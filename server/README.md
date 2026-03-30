@@ -40,7 +40,6 @@ This server acts as a bridge between a client and a Copilot Studio agent using t
 | ------ | --------------------------------------------- | -------------------------------------------------------------------------- |
 | `POST` | `/conversation`                               | Start a new Direct Line conversation. Persists `conversationId` to SQLite. |
 | `POST` | `/conversation/:conversationId`               | Send a message to the agent                                                |
-| `GET`  | `/conversation/:conversationId`               | Get all activities in a conversation                                       |
 | `POST` | `/conversation/:conversationId/refresh-token` | Refresh the Direct Line token                                              |
 
 **Start conversation** returns: `conversationId`, `token`, `expires_in`, `streamUrl`

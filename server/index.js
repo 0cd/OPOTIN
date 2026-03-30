@@ -21,7 +21,6 @@ const {
   initializeConversationController,
   refreshTokenController,
   sendMessageController,
-  getActivitiesController,
 } = require('./controllers/directLine')
 const {
   getConversationByIdController,
@@ -38,14 +37,13 @@ app.use(express.json())
 app.post('/conversation', initializeConversationController)
 app.post('/conversation/:conversationId/refresh-token', refreshTokenController)
 app.post('/conversation/:conversationId', sendMessageController)
-app.get('/conversation/:conversationId', getActivitiesController)
-
-app.post('/feedback/:conversationId', updateConversationRatingController)
 
 // Admin endpoints (requires X-Admin-Token header)
 app.get('/conversations', requireAdminToken, getAllConversationsController)
 app.get('/conversations/:id', requireAdminToken, getConversationByIdController)
+
 app.get('/feedback', requireAdminToken, calculateAverageRatingController)
+app.post('/feedback/:conversationId', updateConversationRatingController)
 
 // Health check
 app.get('/', (_, res) => {

@@ -9,8 +9,10 @@ import type {
 } from "../types";
 import moment from "moment";
 import ChatMessagesSkeleton from "./ChatMessagesSkeleton";
+import { useAdminToken } from "../context/AdminTokenContext";
 
 export default function ConversationCard({ conv }: { conv: ConversationRow }) {
+  const { adminToken } = useAdminToken();
   const [open, setOpen] = useState(false);
   const [msgState, setMsgState] = useState<MessageState>({ status: "idle" });
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -21,13 +23,13 @@ export default function ConversationCard({ conv }: { conv: ConversationRow }) {
     .local()
     .format("DD MMMM YYYY, HH:mm");
 
-  async function loadMessages() {
+  async function loadMessages(token: string) {
     if (msgState.status === "loading" || msgState.status === "loaded") return;
     setMsgState({ status: "loading" });
     try {
-      const res = await fetch(
-        `/conversation/${encodeURIComponent(conv.conversation_id)}`,
-      );
+      const res = await fetch(`/conversations/${conv.id}`, {
+        headers: { 'X-Admin-Token': token },
+      });
       const payload = await res.json();
       if (!res.ok) {
         const msg =
@@ -51,7 +53,7 @@ export default function ConversationCard({ conv }: { conv: ConversationRow }) {
   function toggle() {
     const opening = !open;
     setOpen(opening);
-    if (opening) loadMessages();
+    if (opening) loadMessages(adminToken);
   }
 
   return (

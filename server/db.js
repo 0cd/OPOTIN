@@ -12,8 +12,14 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     conversation_id TEXT NOT NULL,
     rating INTEGER NOT NULL DEFAULT 0 CONSTRAINT rating_check CHECK (rating >= 0 AND rating <= 5),
+    activities TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )
   `)
+
+const cols = db.prepare('PRAGMA table_info(conversations)').all()
+if (!cols.find((c) => c.name === 'activities')) {
+  db.prepare("ALTER TABLE conversations ADD COLUMN activities TEXT NOT NULL DEFAULT '[]'").run()
+}
 
 module.exports = db

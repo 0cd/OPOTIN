@@ -29,12 +29,12 @@ function getAllConversationsController(_, res) {
   }
 }
 
-function updateConversationRatingController(req, res) {
+async function updateConversationRatingController(req, res) {
   try {
     const { conversationId } = req.params
     const { rating } = req.body
 
-    const result = updateConversationRating(conversationId, rating)
+    const result = await updateConversationRating(conversationId, rating)
     return res.status(200).json(result)
   } catch (error) {
     return res.status(400).json({ error: error.message })

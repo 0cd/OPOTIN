@@ -1,5 +1,5 @@
 const axios = require('axios')
-const { storeConversation } = require('./conversations')
+const { createConversation } = require('../repositories/conversations')
 
 const DIRECT_LINE_SECRET = process.env.DIRECT_LINE_SECRET
 const DIRECT_LINE_URL = 'https://europe.directline.botframework.com/v3/directline'
@@ -17,7 +17,7 @@ async function startConversation() {
 
   const { conversationId } = response.data
   if (conversationId) {
-    storeConversation(conversationId)
+    createConversation(conversationId)
   }
 
   return response.data

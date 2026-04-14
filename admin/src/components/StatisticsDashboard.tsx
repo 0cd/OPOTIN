@@ -2,6 +2,7 @@ import type { FeedbackResponse, RatingItem, RatingCounts } from "../types";
 import RatingBars from "./RatingBars";
 import RatingDonut from "./RatingDonut";
 import StatsSummaryCards from "./StatsSummaryCards";
+import TimeSavedHighlight from "./TimeSavedHighlight";
 
 type StatisticsDashboardProps = {
   feedback: FeedbackResponse;
@@ -42,13 +43,14 @@ export default function StatisticsDashboard({
   return (
     <div className="w-full">
       <main className="max-w-323.75 mx-auto px-4 py-12 flex flex-col gap-6">
+        <TimeSavedHighlight totalConversations={totalConversations} />
+
         <StatsSummaryCards
           feedback={feedback}
           ratedTotal={ratedTotal}
           unratedTotal={unratedTotal}
           totalConversations={totalConversations}
         />
-
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <RatingBars ratings={ratings} />
           <RatingDonut ratings={ratings} />

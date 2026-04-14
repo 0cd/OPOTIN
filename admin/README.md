@@ -1,73 +1,177 @@
-# React + TypeScript + Vite
+<div align="center">
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# <img src="public/favicon.ico" height="32"/> OPOTIN Admin Dashboard
 
-Currently, two official plugins are available:
+<p align="center">
+	A React + Vite admin interface for monitoring chatbot quality, viewing rated conversations, and tracking feedback metrics from the OPOTIN backend.
+</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+<br/>
 
-## React Compiler
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+<br/>
 
-## Expanding the ESLint configuration
+</div>
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+---
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## ✨ Highlights
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Protected admin access** using `X-Admin-Token` (stored in `sessionStorage` after a successful login)
+- **Feedback analytics dashboard** with average rating, distribution bars, donut chart, and summary cards
+- **Conversation insights** list for rated conversations with sorting by date and rating
+- **Fast local development** with Vite + proxy to the Node.js backend
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+---
+
+## 📁 Project Structure
+
+```
+admin/
+├── src/
+│   ├── components/
+│   │   ├── AdminTokenForm.tsx        # Admin login form
+│   │   ├── StatisticsDashboard.tsx   # Overview tab with rating analytics
+│   │   ├── ConversationsList.tsx     # Rated conversations tab
+│   │   └── ConversationCard.tsx      # Individual conversation details
+│   ├── context/
+│   │   └── AdminTokenContext.tsx     # Token persistence via sessionStorage
+│   ├── App.tsx                       # App shell + data loading logic
+│   └── types.ts                      # Shared app/domain types
+├── vite.config.ts                    # Dev server + API proxy (/feedback, /conversations)
+└── package.json
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🚀 Quick Start
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 1. Install dependencies
+
+From the repository root:
+
+```sh
+npm install
+npm run install-all
 ```
+
+Or only for admin:
+
+```sh
+cd admin
+npm install
+```
+
+### 2. Configure backend environment
+
+The admin app depends on the OPOTIN server. In the server folder, copy and fill the environment template:
+
+```sh
+cp server/env.TEMPLATE server/.env
+```
+
+Set at minimum:
+
+```env
+DIRECT_LINE_SECRET=your_direct_line_secret
+ADMIN_TOKEN=your_admin_password
+PORT=3000
+```
+
+> The server exits on startup if `DIRECT_LINE_SECRET` or `ADMIN_TOKEN` is missing.
+
+### 3. Run in development
+
+Option A: run everything from monorepo root (client + server + admin):
+
+```sh
+npm run dev
+```
+
+Option B: run only admin app (requires server running separately):
+
+```sh
+cd admin
+npm run dev
+```
+
+The admin app runs on **http://localhost:5174** by default.
+
+---
+
+## 🔌 Backend API Usage
+
+The admin dashboard uses these backend endpoints:
+
+| Method | Endpoint         | Auth Header     | Description                       |
+| ------ | ---------------- | --------------- | --------------------------------- |
+| `GET`  | `/feedback`      | `X-Admin-Token` | Returns rating counts and average |
+| `GET`  | `/conversations` | `X-Admin-Token` | Returns stored conversation rows  |
+
+The Vite dev server proxies both routes to `http://localhost:3000`.
+
+---
+
+## 🛠️ Available Scripts
+
+Inside `admin/package.json`:
+
+```sh
+npm run dev      # Start Vite dev server on port 5174
+npm run build    # Type-check and build for production
+npm run preview  # Preview production build
+npm run lint     # Run ESLint
+```
+
+---
+
+## 🧠 Developer Notes
+
+### Auth flow
+
+1. User enters the admin password in `AdminTokenForm`.
+2. App sends requests with `X-Admin-Token`.
+3. Token is persisted only if loading succeeds.
+4. Token is stored under `opotin_admin_token` in `sessionStorage`.
+
+### Dashboard tabs
+
+- **Overview**: rating distribution, average, and summary insights
+- **Conversations**: rated-only list with sorting controls
+
+### Data refresh
+
+The refresh button in the navbar re-fetches both feedback and conversations in parallel.
+
+---
+
+## 🏗️ Build & Preview
+
+```sh
+cd admin
+npm run build
+npm run preview
+```
+
+For production deployment, serve the generated static assets and ensure the backend is reachable by the frontend.
+
+---
+
+## 🛠️ Troubleshooting
+
+| Symptom                           | Fix                                                               |
+| --------------------------------- | ----------------------------------------------------------------- |
+| Login always fails                | Check `ADMIN_TOKEN` in `server/.env` and ensure it matches input  |
+| Empty dashboard after login       | Verify server is running on port `3000` and has conversation data |
+| `Failed to load feedback` error   | Confirm proxy target and backend availability (`/feedback`)       |
+| CORS/proxy confusion in local dev | Run via Vite dev server (`npm run dev`) so proxy rules apply      |
+
+---
+
+<div align="center">
+	<sub>Built for quick operational visibility into OPOTIN chatbot quality.</sub>
+</div>

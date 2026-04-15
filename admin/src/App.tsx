@@ -47,7 +47,7 @@ function AdminDashboardApp() {
 
     try {
       const [feedbackResponse, conversationsResponse] = await Promise.all([
-        fetch("http://localhost:3000/feedback", {
+        fetch("/feedback", {
           headers: { "X-Admin-Token": token },
         }),
         fetch("/conversations", {

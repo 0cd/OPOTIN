@@ -1,195 +1,134 @@
-# OPOTIN Frontend
+<div align="center">
 
-A React-based chatbot interface for the TAMK Student Guide Assistant. This application provides students with instant answers about TAMK (Tampere University of Applied Sciences) through an AI-powered conversational interface.
+# <img src="public/favicon.ico" height="32"/> OPOTIN Client
 
-## Features
+A React + Vite frontend for the TAMK Student Guide Assistant — a lightweight chat UI that connects to the OPOTIN backend via a Direct Line proxy.
 
-- **Real-time Chat Interface** - WebSocket-based communication with the Copilot Studio agent via Direct Line API
-- **Persistent Chat History** - Messages are stored in session storage
-- **Markdown Support** - Bot responses support rich formatting including lists, tables, code blocks, and more
-- **Responsive Design** - Mobile-friendly chat interface with smooth animations
-- **Typing Indicators** - Visual feedback when the bot is processing a response
-- **Auto-scroll Management** - Smart scrolling with manual control when needed
-- **Message Timestamps** - Context-aware time formatting (Today, Yesterday, or Date)
-- **Copy Message Feature** - Easy copying of messages to clipboard
-- **Chat Management** - Clear conversation history to start fresh
+<br/>
 
-## Tech Stack
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 
-- **React 19** - UI library
-- **TypeScript** - Type-safe development
-- **Vite** - Fast build tool and dev server
-- **Tailwind CSS** - Utility-first styling
-- **React Markdown** - Markdown rendering with GFM support
-- **React Icons** - Icon library
-- **Moment.js** - Date/time formatting
+</div>
 
-## Prerequisites
+---
 
-- Node.js (v18 or higher recommended)
-- npm or yarn
-- Running [backend server](../server/README.md) on `http://localhost:3000`
+## ✨ Highlights
 
-## Installation
+- **Real-time WebSocket chat** with Direct Line via the local `server` proxy
+- **Persistent session storage** for messages and conversation metadata
+- **Markdown rendering** for bot messages and rich content support
 
-1. **Install dependencies:**
+---
 
-   ```sh
-   npm install
-   ```
-
-2. **Start the development server:**
-
-   ```sh
-   npm run dev
-   ```
-
-3. **Build for production:**
-
-   ```sh
-   npm run build
-   ```
-
-4. **Preview production build:**
-   ```sh
-   npm run preview
-   ```
-
-## Project Structure
+## 📁 Project Structure
 
 ```
-frontend/
+client/
+├── public/                 # Static assets (images, favicon)
 ├── src/
-│   ├── components/         # React components
-│   │   ├── Chatbot.tsx     # Main chat component with WebSocket logic
-│   │   ├── ChatHeader.tsx  # Chat header with controls
-│   │   ├── ChatInput.tsx   # Message input with auto-resize
-│   │   ├── ChatMessage.tsx # Individual message display
-│   │   ├── Hero.tsx        # Landing page content
-│   │   ├── LoadingIndicator.tsx
-│   │   ├── ScrollToBottomButton.tsx
-│   │   └── Tooltip.tsx     # Reusable tooltip component
-│   ├── utils/              # Utility functions
-│   │   ├── formatMessageText.tsx     # Markdown formatting
-│   │   └── formatMessageTimestamp.ts # Time formatting
-│   ├── types.ts            # TypeScript type definitions
+│   ├── components/         # React components (Chatbot, UI bits)
+│   ├── utils/              # Helpers (formatting timestamps, markdown)
+│   ├── types.ts            # Type definitions
 │   ├── App.tsx             # Root component
-│   ├── main.tsx            # Application entry point
-│   ├── global.css          # Global styles and CSS variables
-│   └── index.css           # Tailwind imports
-├── index.html              # HTML template
-├── vite.config.ts          # Vite configuration
-├── tsconfig.json           # TypeScript configuration
-└── package.json            # Dependencies and scripts
+│   └── main.tsx            # App entry point
+├── index.html
+├── vite.config.ts
+└── package.json
 ```
 
-## Key Components
+---
 
-### Chatbot
+## 🚀 Quick Start
 
-The main component ([`Chatbot.tsx`](src/components/Chatbot.tsx)) handles:
+### 1. Install dependencies
 
-- WebSocket connection to Direct Line API
-- Message state management
-- Session storage persistence
-- Conversation initialization
-- Response timeout handling (1 minute)
-- Automatic reconnection on WebSocket disconnect
-
-### ChatMessage
-
-[`ChatMessage.tsx`](src/components/ChatMessage.tsx) displays individual messages with:
-
-- Markdown rendering for bot messages
-- Copy to clipboard functionality
-- Sender-specific styling
-- Timestamp formatting
-
-### ChatInput
-
-[`ChatInput.tsx`](src/components/ChatInput.tsx) provides:
-
-- Auto-resizing textarea (up to 4 lines)
-- Enter to send, Shift+Enter for new line
-- Disabled state during bot response
-- Scroll-to-bottom button
-
-## Configuration
-
-### Server URL
-
-The frontend connects to the backend server at `http://localhost:3000`. To change this, modify the `SERVER_URL` constant in [`Chatbot.tsx`](src/components/Chatbot.tsx):
-
-```tsx
-const SERVER_URL = "http://localhost:3000";
+```sh
+npm install
 ```
 
-### Styling
+### 2. Configure the backend
 
-Custom CSS variables are defined in [`global.css`](src/global.css):
+The frontend requires a running backend server. See [`server/README.md`](../server/README.md) for full setup instructions, required environment variables, and troubleshooting steps.
 
-- `--primary: #4e008e` - Primary brand color
-- `--primary-light: #9750fa` - Lighter variant
-- `--open-sans` - Font family
+For quick reference, copy the template:
 
-## Session Storage Keys
+```sh
+cp server/env.TEMPLATE server/.env
+```
 
-- `opotin_chat_messages` - Chat message history
-- `opotin_conversation` - Direct Line conversation details
-- `opotin_watermark` - WebSocket message watermark for deduplication
+### 3. Start the development server
 
-## Available Scripts
+```sh
+npm run dev
+```
 
-- `npm run dev` - Start development server (default port: 5173)
-- `npm run build` - Build for production
-- `npm run lint` - Run ESLint
-- `npm run preview` - Preview production build
+The app runs on **http://localhost:5173** by default and expects the backend on port `3000`.
 
-## Browser Support
+---
 
-Modern browsers with ES2022 support:
+## ⚙️ Configuration
 
-- Chrome/Edge 90+
-- Firefox 88+
-- Safari 14.1+
+- **Server URL** — the frontend proxies API calls to `http://localhost:3000`. If you need to override this, update the `SERVER_URL` constant in `src/components/Chatbot.tsx`.
+- **Global styles** — CSS variables are defined in `src/global.css`.
 
-## Troubleshooting
+### Session storage keys
 
-### Chat not connecting
+| Key                    | Contents                                     |
+| ---------------------- | -------------------------------------------- |
+| `opotin_chat_messages` | Chat history                                 |
+| `opotin_conversation`  | Conversation metadata                        |
+| `opotin_watermark`     | Direct Line watermark used for deduplication |
 
-- Ensure the [backend server](../server/README.md) is running on port 3000
-- Check browser console for WebSocket errors
-- Verify the Direct Line secret is configured in the backend
+---
 
-### Messages not appearing
+## 🛠️ Available Scripts
 
-- Check if WebSocket connection is established in Network tab
-- Clear session storage and refresh the page
-- Verify the conversation was initialized successfully
+```sh
+npm run dev      # Start Vite dev server (default port: 5173)
+npm run build    # Production build
+npm run preview  # Preview production build
+npm run lint     # Run ESLint
+```
 
-### Styling issues
+---
 
-- Clear browser cache
-- Ensure Tailwind CSS is properly installed
-- Check that custom CSS variables are defined in [`global.css`](src/global.css)
+## 🧠 Developer Notes
 
-## Development Notes
+### Chat connection
 
-- The chat uses session storage, so messages persist during the session but are cleared when the tab is closed
-- WebSocket automatically reconnects after 3 seconds if disconnected
-- Bot response timeout is set to 1 minute
-- Messages are deduplicated using the Direct Line watermark system
+The client opens a WebSocket connection to the Direct Line channel through the local `server` proxy rather than connecting to Azure directly. This keeps secrets server-side and allows the backend to attach conversation metadata before forwarding messages.
 
-## Contributing
+### Message deduplication
 
-When making changes:
+The Direct Line watermark (`opotin_watermark`) is persisted in `sessionStorage` so that a page refresh does not re-deliver already-seen messages.
 
-1. Follow the existing code style
-2. Update TypeScript types in [`types.ts`](src/types.ts) as needed
-3. Test chat functionality thoroughly
-4. Ensure responsive design works on mobile devices
-5. Run `npm run lint` before committing
+---
 
-## License
+## 🏗️ Build & Preview
 
-This project is part of the OPOTIN (TAMK Student Guide) system.
+```sh
+cd client
+npm run build
+npm run preview
+```
+
+For production deployment, serve the generated static assets and ensure the backend is reachable by the frontend.
+
+---
+
+## 🛠️ Troubleshooting
+
+| Symptom                     | Fix                                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| Chat doesn't connect        | Ensure the `server` is running on port `3000`; see [`server/README.md`](../server/README.md) |
+| Stale or duplicate messages | Clear `sessionStorage` or use the app's **Clear conversation** control                       |
+
+---
+
+## 👀 See Also
+
+- Backend configuration and setup: [`server/README.md`](../server/README.md)
+- Admin dashboard (monitoring & analytics): [`admin/README.md`](../admin/README.md)

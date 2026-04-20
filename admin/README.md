@@ -2,9 +2,7 @@
 
 # <img src="public/favicon.ico" height="32"/> OPOTIN Admin Dashboard
 
-<p align="center">
-	A React + Vite admin interface for monitoring chatbot quality, viewing rated conversations, and tracking feedback metrics from the OPOTIN backend.
-</p>
+A React + Vite admin interface for monitoring chatbot quality, viewing rated conversations, and tracking feedback metrics from the OPOTIN backend.
 
 <br/>
 
@@ -12,8 +10,6 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-
-<br/>
 
 </div>
 
@@ -59,40 +55,32 @@ npm install
 npm run install-all
 ```
 
-Or only for admin:
+Or only for the admin app:
 
 ```sh
 cd admin
 npm install
 ```
 
-### 2. Configure backend environment
+### 2. Configure the backend
 
-The admin app depends on the OPOTIN server. In the server folder, copy and fill the environment template:
+The admin app requires a running backend server. See [`server/README.md`](../server/README.md) for full setup instructions, required environment variables, and troubleshooting steps.
+
+For quick reference, copy the template:
 
 ```sh
 cp server/env.TEMPLATE server/.env
 ```
 
-Set at minimum:
+### 3. Start the development server
 
-```env
-DIRECT_LINE_SECRET=your_direct_line_secret
-ADMIN_TOKEN=your_admin_password
-PORT=3000
-```
-
-> The server exits on startup if `DIRECT_LINE_SECRET` or `ADMIN_TOKEN` is missing.
-
-### 3. Run in development
-
-Option A: run everything from monorepo root (client + server + admin):
+Run everything from the monorepo root (client + server + admin):
 
 ```sh
 npm run dev
 ```
 
-Option B: run only admin app (requires server running separately):
+Or run only the admin app (requires the server running separately):
 
 ```sh
 cd admin
@@ -103,7 +91,9 @@ The admin app runs on **http://localhost:5174** by default.
 
 ---
 
-## 🔌 Backend API Usage
+## ⚙️ Configuration
+
+The Vite dev server proxies `/feedback` and `/conversations` to `http://localhost:3000`.
 
 The admin dashboard uses these backend endpoints:
 
@@ -112,13 +102,9 @@ The admin dashboard uses these backend endpoints:
 | `GET`  | `/feedback`      | `X-Admin-Token` | Returns rating counts and average |
 | `GET`  | `/conversations` | `X-Admin-Token` | Returns stored conversation rows  |
 
-The Vite dev server proxies both routes to `http://localhost:3000`.
-
 ---
 
 ## 🛠️ Available Scripts
-
-Inside `admin/package.json`:
 
 ```sh
 npm run dev      # Start Vite dev server on port 5174
@@ -134,18 +120,18 @@ npm run lint     # Run ESLint
 ### Auth flow
 
 1. User enters the admin password in `AdminTokenForm`.
-2. App sends requests with `X-Admin-Token`.
-3. Token is persisted only if loading succeeds.
-4. Token is stored under `opotin_admin_token` in `sessionStorage`.
+2. The app sends all requests with the `X-Admin-Token` header.
+3. The token is persisted in `sessionStorage` only if the initial load succeeds.
+4. The token is stored under the key `opotin_admin_token`.
 
 ### Dashboard tabs
 
-- **Overview**: rating distribution, average, and summary insights
-- **Conversations**: rated-only list with sorting controls
+- **Overview** — rating distribution, average, and summary insights
+- **Conversations** — rated-only list with sorting controls
 
 ### Data refresh
 
-The refresh button in the navbar re-fetches both feedback and conversations in parallel.
+The refresh button in the navbar re-fetches both `/feedback` and `/conversations` in parallel.
 
 ---
 
@@ -163,15 +149,22 @@ For production deployment, serve the generated static assets and ensure the back
 
 ## 🛠️ Troubleshooting
 
-| Symptom                           | Fix                                                               |
-| --------------------------------- | ----------------------------------------------------------------- |
-| Login always fails                | Check `ADMIN_TOKEN` in `server/.env` and ensure it matches input  |
-| Empty dashboard after login       | Verify server is running on port `3000` and has conversation data |
-| `Failed to load feedback` error   | Confirm proxy target and backend availability (`/feedback`)       |
-| CORS/proxy confusion in local dev | Run via Vite dev server (`npm run dev`) so proxy rules apply      |
+| Symptom                           | Fix                                                                   |
+| --------------------------------- | --------------------------------------------------------------------- |
+| Login always fails                | Check `ADMIN_TOKEN` in `server/.env` and ensure it matches the input  |
+| Empty dashboard after login       | Verify the server is running on port `3000` and has conversation data |
+| `Failed to load feedback` error   | Confirm the proxy target and backend availability (`/feedback`)       |
+| CORS/proxy confusion in local dev | Run via the Vite dev server (`npm run dev`) so proxy rules apply      |
+
+---
+
+## 👀 See Also
+
+- Backend configuration and setup: [`server/README.md`](../server/README.md)
+- Chat frontend: [`client/README.md`](../client/README.md)
 
 ---
 
 <div align="center">
-	<sub>Built for quick operational visibility into OPOTIN chatbot quality.</sub>
+  <sub>Built for quick operational visibility into OPOTIN chatbot quality.</sub>
 </div>

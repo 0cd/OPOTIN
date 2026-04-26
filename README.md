@@ -46,6 +46,10 @@ Each subproject has its own `README.md` with more details. See `client/README.md
 
 ## 🚀 Quick Start
 
+### 0. Prerequisites
+
+Node version 20 (e.g., 20.19.0 works)
+
 ### 1. Install dependencies
 
 From the repository root:

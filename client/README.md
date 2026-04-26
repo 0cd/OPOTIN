@@ -43,6 +43,10 @@ client/
 
 ## 🚀 Quick Start
 
+### 0. Prerequisites
+
+Node version 20 (e.g., 20.19.0 works)
+
 ### 1. Install dependencies
 
 ```sh

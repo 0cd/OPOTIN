@@ -25,6 +25,10 @@ A Node.js Express server that acts as a secure Direct Line proxy between the cha
 
 ## 🚀 Quick Start
 
+### 0. Prerequisites
+
+Node version 20 (e.g., 20.19.0 works)
+
 ### 1. Install dependencies
 
 ```sh
@@ -59,11 +63,11 @@ The SQLite database will be created automatically at `data/database.db`.
 
 ### Direct Line
 
-| Method | Endpoint                                      | Description                                                                |
-| ------ | --------------------------------------------- | -------------------------------------------------------------------------- |
-| `POST` | `/conversation`                               | Start a new Direct Line conversation. Stores `conversationId` to SQLite.   |
-| `POST` | `/conversation/:conversationId`               | Send a message to the agent                                                |
-| `POST` | `/conversation/:conversationId/refresh-token` | Refresh the Direct Line token                                              |
+| Method | Endpoint                                      | Description                                                              |
+| ------ | --------------------------------------------- | ------------------------------------------------------------------------ |
+| `POST` | `/conversation`                               | Start a new Direct Line conversation. Stores `conversationId` to SQLite. |
+| `POST` | `/conversation/:conversationId`               | Send a message to the agent                                              |
+| `POST` | `/conversation/:conversationId/refresh-token` | Refresh the Direct Line token                                            |
 
 **Start conversation** returns: `conversationId`, `token`, `expires_in`, `streamUrl`
 
@@ -102,10 +106,10 @@ X-Admin-Token: your-admin-token
 
 ### Feedback
 
-| Method | Endpoint                    | Description                                               |
-| ------ | --------------------------- | --------------------------------------------------------- |
-| `POST` | `/feedback/:conversationId` | Submit a rating for a conversation                        |
-| `GET`  | `/feedback`                 | Get all feedback entries (requires `X-Admin-Token` header)|
+| Method | Endpoint                    | Description                                                |
+| ------ | --------------------------- | ---------------------------------------------------------- |
+| `POST` | `/feedback/:conversationId` | Submit a rating for a conversation                         |
+| `GET`  | `/feedback`                 | Get all feedback entries (requires `X-Admin-Token` header) |
 
 **Submit feedback** body:
 
